@@ -6,6 +6,11 @@ const playableGames = [
     url: 'https://lsite-plus-racing.onrender.com/',
     external: true,
   },
+  {
+    title: 'Wordle+',
+    description: 'Guess the word in six tries. Play daily, hourly, or unlimited puzzles.',
+    url: 'wordle/',
+  },
 ];
 const games = Array.from({ length: 18 }, (_, index) => ({
   title: 'Placeholder Game',
