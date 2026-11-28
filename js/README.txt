@@ -5,7 +5,7 @@ Open index.html to play, or upload this folder's contents to a static host.
 Keep all files and folders together. No build command is needed.
 
 Spacebar clicks the cookie without interfering with typing or dialogs.
-Ads, tracking scripts, and automatic update checks are removed.
+Automatic update checks are disabled.
 Heralds vary between 62 and 81, moving by one every 30 minutes.
 The normal Heralds upgrade is required to get its production bonus.
 

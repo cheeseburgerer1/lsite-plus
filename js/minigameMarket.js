@@ -110,7 +110,7 @@ M.launch=function()
 				name:'Publicists',
 				symbol:'PBL',
 				company:'Great Minds',
-				desc:'Get those juices flowing: from market research to advertising, the think tanks at <b>Great Minds</b> will lend their talents to the highest bidder. It\'s intellectual property on tap.',
+				desc:'Get those juices flowing: from market research to product design, the think tanks at <b>Great Minds</b> will lend their talents to the highest bidder. It\'s intellectual property on tap.',
 			},
 			'You':{
 				name:'%1',

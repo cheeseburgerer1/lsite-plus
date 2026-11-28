@@ -400,7 +400,7 @@ a.option.neato:active
 	top:0px;
 }
 
-.offWeb .supportComment,.offWeb .adBanner,.offWeb #support,.offWeb #smallSupport,.offWeb .ad{display:none;}
+.offWeb .supportComment,.offWeb #support,.offWeb #smallSupport{display:none;}
 
 .offWeb #topBar{display:none;}
 .onWeb #topBar{visibility:visible;}
@@ -3338,35 +3338,6 @@ SUPPORT
 }
 
 #cf_alert_div{z-index:1000000 !important;}
-
-/*=====================================================================================
-NEW AD DISPLAY
-=======================================================================================*/
-/*
-#sectionRight
-{
-	right:160px;
-}
-#sectionMiddle
-{
-	right:478px;
-}
-#sectionAd
-{
-	height:100%;
-	position:absolute;
-	top:0px;
-	right:0px;
-	overflow-x:hidden;
-	width:160px;
-	background:url(img/darkNoise.jpg);
-}
-.separatorRight
-{
-	right:477px;
-}
-#sectionAd .supportPlaceholder {width:160px;}
-*/
 
 /*=====================================================================================
 STOP THE FANCY
