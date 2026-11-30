@@ -38,7 +38,8 @@ const featuredTemplate = document.querySelector('#featured-template');
 
 function createGameControl(game) {
   const control = document.createElement(game.url ? 'a' : 'button');
-  control.setAttribute('aria-label', game.url ? `Play ${game.title}` : `Play ${game.title} ${game.slot}`);
+  const label = game.action ? game.title : `Play ${game.title}${game.url ? '' : ` ${game.slot}`}`;
+  control.setAttribute('aria-label', label);
   if (game.url) {
     control.href = game.url;
     if (game.external) control.rel = 'noreferrer';
@@ -54,6 +55,7 @@ function createCard(game) {
   card.className = 'game-card';
   card.append(cardTemplate.content.cloneNode(true));
   card.querySelector('.card-title').textContent = game.title;
+  if (game.action) card.querySelector('.card-action').textContent = game.action;
   const description = card.querySelector('.card-description');
   description.textContent = game.description;
   description.id = `game-description-${game.slot}`;
@@ -89,7 +91,18 @@ const indicators = featuredGames.map((game, index) => {
 
 track.append(...slides);
 dots.append(...indicators);
-grid.append(...games.map(createCard));
+const suggestionsCard = createCard({
+  title: 'Suggestions',
+  description: 'Suggest a game or share feedback.',
+  url: document.querySelector('#suggestions-link').href,
+  external: true,
+  action: 'Open form',
+  slot: 'suggestions',
+});
+
+const cards = games.map(createCard);
+cards.splice(playableGames.length, 0, suggestionsCard);
+grid.append(...cards);
 
 let activeIndex = 0;
 let requestedIndex = null;
