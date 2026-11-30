@@ -175,6 +175,29 @@ dialog.addEventListener('click', (event) => {
 
 updateControls(0);
 
+const rotatingSlides = featuredGames.flatMap((game, index) => game.url ? [index] : []);
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+if (rotatingSlides.length > 1 && !reducedMotion.matches) {
+  slideCount.setAttribute('aria-live', 'off');
+  const rotationTimer = setInterval(() => {
+    if (document.hidden) return;
+    const currentSlide = rotatingSlides.indexOf(requestedIndex ?? activeIndex);
+    const followingSlide = (currentSlide + 1) % rotatingSlides.length;
+    goToSlide(rotatingSlides[followingSlide]);
+  }, 5000);
+
+  function stopRotation() {
+    clearInterval(rotationTimer);
+    slideCount.setAttribute('aria-live', 'polite');
+  }
+
+  for (const event of ['pointerenter', 'pointerdown', 'wheel', 'focusin', 'click']) {
+    carousel.addEventListener(event, stopRotation, { once: true, passive: true });
+  }
+  reducedMotion.addEventListener('change', stopRotation, { once: true });
+}
+
 const aboutTip = document.querySelector('#about-tip');
 
 try {
