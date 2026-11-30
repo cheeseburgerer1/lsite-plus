@@ -274,8 +274,11 @@ section { scroll-margin-top: 22px; }
 .carousel-dot[aria-current="true"] { color: #ff8093; }
 .carousel-dot[aria-current="true"]::before { width: 15px; box-shadow: 0 0 10px #ff6c88a1; }
 
-#games { margin-top: clamp(38px, 5vw, 66px); }
-#games .section-heading { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+#games, #other-links { margin-top: clamp(38px, 5vw, 66px); }
+#games .section-heading, #other-links .section-heading { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+#other-links p { max-width: 66ch; margin: 0; color: var(--muted); line-height: 1.55; }
+#other-links ul { display: grid; gap: 10px; margin: 16px 0 0; padding-inline-start: 20px; }
+#other-links a { color: var(--red); overflow-wrap: anywhere; text-underline-offset: .18em; }
 .game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 32px); }
 .game-grid .preview { aspect-ratio: 2.4; min-height: 88px; border-bottom: 1px solid var(--line); }
 
@@ -327,6 +330,7 @@ dialog::backdrop { background: #050507cc; }
 
 @media (max-width: 365px) {
   .header-inner { flex-wrap: wrap; gap: 6px; padding-block: 10px; }
+  .site-nav { flex-wrap: wrap; }
   .carousel-controls { grid-template-columns: 1fr auto; }
   .carousel-dots { justify-self: start; }
   #slide-count { position: absolute; clip-path: inset(50%); }
