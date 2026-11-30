@@ -1,5 +1,5 @@
 const cachePrefix = "lsite-plus-wordle-";
-const cacheName = `${cachePrefix}1.5.3-2`;
+const cacheName = `${cachePrefix}1.5.3-3`;
 const appShell = [
   "./index.html",
   "./index-v1.5.3.css",

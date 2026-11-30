@@ -33,9 +33,34 @@
 	<title>Infinite wordle - Play unlimited wordles | Wordle+</title>
   <script type="module" crossorigin src="/wordle/index-v1.5.3.js"></script>
   <link rel="stylesheet" href="/wordle/index-v1.5.3.css">
+  <style>
+    #lsite-back {
+      position: fixed;
+      inset-block-start: max(8px, env(safe-area-inset-top));
+      inset-inline-end: max(8px, env(safe-area-inset-right));
+      z-index: 10000;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid #88a9dc;
+      border-radius: 6px;
+      background: #172448;
+      color: #edf5ff;
+      font: 700 21px/1 system-ui, sans-serif;
+      text-decoration: none;
+    }
+    #lsite-back:hover { background: #30477a; }
+    #lsite-back:focus-visible { outline: 2px solid #edf5ff; outline-offset: 2px; }
+
+    @media (max-width: 600px) {
+      body { padding-block-start: calc(48px + env(safe-area-inset-top)); }
+    }
+  </style>
 </head>
 
 <body>
+  <a id="lsite-back" href="../#games" aria-label="Back to lsite plus" title="Back to lsite plus">&larr;</a>
 </body>
 
 </html>
