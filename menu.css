@@ -279,6 +279,7 @@ section { scroll-margin-top: 22px; }
 #other-links p { max-width: 66ch; margin: 0; color: var(--muted); line-height: 1.55; }
 #other-links ul { display: grid; gap: 10px; margin: 16px 0 0; padding-inline-start: 20px; }
 #other-links a { color: var(--red); overflow-wrap: anywhere; text-underline-offset: .18em; }
+#other-links .friend-site { display: grid; justify-items: start; gap: 8px; margin-top: 24px; }
 .game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 32px); }
 .game-grid .preview { aspect-ratio: 2.4; min-height: 88px; border-bottom: 1px solid var(--line); }
 
