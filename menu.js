@@ -174,3 +174,16 @@ dialog.addEventListener('click', (event) => {
 });
 
 updateControls(0);
+
+const aboutTip = document.querySelector('#about-tip');
+
+try {
+  const seenKey = 'lsite-plus:about-tip-seen';
+  if (localStorage.getItem(seenKey) === null) {
+    localStorage.setItem(seenKey, 'true');
+    aboutTip.hidden = false;
+    window.addEventListener('pagehide', () => { aboutTip.hidden = true; }, { once: true });
+  }
+} catch {
+  // Keep the prompt hidden when the browser cannot remember that it was shown.
+}
