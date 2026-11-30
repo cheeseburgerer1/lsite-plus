@@ -1,5 +1,9 @@
 const playableGames = [
-  { title: 'Cookie Clicker', url: 'js/' },
+  {
+    title: 'Cookie Clicker',
+    description: 'Click to bake cookies, then spend them on upgrades that bake even more.',
+    url: 'js/',
+  },
   {
     title: 'PolyTrack Ranked',
     description: 'Race against the clock on winding tracks.',
@@ -192,7 +196,7 @@ if (rotatingSlides.length > 1 && !reducedMotion.matches) {
     slideCount.setAttribute('aria-live', 'polite');
   }
 
-  for (const event of ['pointerenter', 'pointerdown', 'wheel', 'focusin', 'click']) {
+  for (const event of ['touchmove', 'click', 'wheel']) {
     carousel.addEventListener(event, stopRotation, { once: true, passive: true });
   }
   reducedMotion.addEventListener('change', stopRotation, { once: true });
