@@ -12,6 +12,7 @@
   color: #f4f3f5;
   background: #25252b;
   --panel: #302e35;
+  --card-gradient: radial-gradient(ellipse at 50% 120%, #84536355, transparent 73%), linear-gradient(145deg, #49414d, #302c36 73%);
   --line: #4b454f;
   --muted: #d0c8d1;
   --red: #ff7b87;
@@ -71,8 +72,29 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .site-nav .about-tip:is(:hover, :focus-visible) { background: #48414a; }
 main { padding-block: clamp(30px, 4vw, 52px) 76px; }
-.about-page h1 { margin: 0 0 20px; font-size: clamp(34px, 6vw, 64px); line-height: 1.06; letter-spacing: -.04em; }
-.about-page p { max-width: 66ch; margin: 0; color: var(--muted); font-size: clamp(16px, 2vw, 18px); line-height: 1.65; }
+.about-page {
+  padding-block-start: clamp(48px, 8vw, 104px);
+  text-align: center;
+}
+.about-page h1 {
+  margin: 0 0 clamp(24px, 4vw, 38px);
+  font-size: clamp(34px, 6vw, 64px);
+  line-height: 1.06;
+  letter-spacing: -.04em;
+}
+.about-page h1 span { color: var(--red); }
+.about-page p {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: clamp(22px, 4.5vw, 42px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-gradient);
+  box-shadow: inset 0 1px 0 #ffffff16, 0 12px 34px #18141a55;
+  color: var(--muted);
+  font-size: clamp(16px, 2vw, 18px);
+  line-height: 1.65;
+}
 section { scroll-margin-top: 22px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
 .section-heading :is(h1, h2) { margin: 0; display: flex; align-items: center; gap: 11px; font-size: clamp(22px, 2.4vw, 32px); font-weight: 750; letter-spacing: -.033em; line-height: 1.08; }
@@ -85,7 +107,7 @@ section { scroll-margin-top: 22px; }
 .preview {
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at 50% 120%, #84536355, transparent 73%), linear-gradient(145deg, #49414d, #302c36 73%);
+  background: var(--card-gradient);
   box-shadow: inset 0 1px 0 #ffffff16;
 }
 .missing-icon { --icon: #aaa0ad; position: relative; display: block; width: 38px; height: 46px; color: var(--icon); clip-path: polygon(0 0, 64% 0, 100% 30%, 100% 100%, 0 100%); border: 2px solid currentColor; border-radius: 3px; }
