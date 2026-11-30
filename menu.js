@@ -7,8 +7,7 @@ const playableGames = [
   {
     title: 'PolyTrack Ranked',
     description: 'Race against the clock on winding tracks.',
-    url: 'https://lsite-plus-racing.onrender.com/',
-    external: true,
+    url: 'racing/',
   },
   {
     title: 'Wordle+',
