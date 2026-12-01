@@ -58,7 +58,12 @@
     .steps li small { margin-left: auto; font: 600 12px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
     .meter { width: 100%; height: 6px; border-radius: 3px; background: #1f1f22; overflow: hidden; }
     .meter b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c8101f, var(--coral), #ff8a94); box-shadow: 0 0 14px rgba(255, 45, 63, .7); transition: width 1.4s var(--ease); }
-    .slow { color: var(--muted); font-size: 13px; text-align: center; min-height: 1em; }
+    .slow { color: var(--muted); font-size: 13px; text-align: center; min-height: 1em; display: grid; justify-items: center; gap: 10px; }
+    .slow button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--coral); background: rgba(255, 45, 63, .12); color: var(--text); font: 700 13px Roboto, system-ui, sans-serif; cursor: pointer; }
+    .srv { gap: 7px !important; color: var(--muted) !important; font-size: 13px !important; }
+    .srv i { width: 8px; height: 8px; border-radius: 50%; background: #4bd37b; box-shadow: 0 0 8px #4bd37b; }
+    .srv.backup i { background: #ffb02e; box-shadow: 0 0 8px #ffb02e; }
+    @media (max-width: 560px) { .srv b { display: none; } }
     @media (prefers-reduced-motion: reduce) { .boot::before, .orb i, .orb img { animation: none; } }
   </style>
   <script src="cloak.js" defer></script>
@@ -74,6 +79,7 @@
       <input id="where" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search or type a website, using ScrollHub’s proxy">
     </form>
     <div class="site-nav" style="display:contents"><span id="suggestions-link" hidden></span></div>
+    <button type="button" class="srv" id="srv" title="Proxy server: tap to switch"><i></i><b id="srv-name">PeteZah</b></button>
     <button type="button" id="newtab" aria-label="Open in a new tab" title="Open in a new tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
     <button type="button" id="reload" aria-label="Reload" title="Reload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
     <button type="button" id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -100,9 +106,25 @@
     (function () {
       // Sends the website straight to PeteZah's proxy servers (the same place ScrollHub's /!!/ route forwards to),
       // so neither L Site's nor ScrollHub's server does the work.
-      var PROXY = 'https://petezahgames.com/!!/';
-      var frame = document.getElementById('frame'), boot = document.getElementById('boot'), steps = document.querySelectorAll('#steps li'), meter = document.getElementById('meter'), where = document.getElementById('where');
+      // Two proxy servers. PeteZah goes first; if it's blocked or doesn't answer, ScrollHub's proxy is the backup.
+      var SERVERS = {
+        petezah: { name: 'PeteZah', ping: 'https://petezahgames.com/favicon.ico', link: function (u) { return 'https://petezahgames.com/!!/' + u; } },
+        scrollhub: { name: 'ScrollHub', ping: 'https://scroll-backend-lkgl.onrender.com/favicon.ico', link: function (u) { return 'https://scroll-backend-lkgl.onrender.com/embed.html#' + encodeURIComponent(u); } },
+      };
+      var ORDER = ['petezah', 'scrollhub'];
+      function pick() { try { var v = JSON.parse(localStorage.getItem('lsite-plus:settings') || '{}').proxy; return SERVERS[v] ? v : 'auto'; } catch (e) { return 'auto'; } }
+      var server = pick() === 'auto' ? ORDER[0] : pick();
+      function other(id) { return id === 'petezah' ? 'scrollhub' : 'petezah'; }
+      function showServer() { $('srv-name').textContent = SERVERS[server].name; $('srv').classList.toggle('backup', server !== ORDER[0]); $('srv').title = 'Using ' + SERVERS[server].name + '. Tap to switch to ' + SERVERS[other(server)].name; }
+      // Can this computer reach the server at all? (School filters block whole sites.)
+      function reachable(id, ms) {
+        return new Promise(function (ok) {
+          var done = false, t = setTimeout(function () { if (!done) { done = true; ok(false); } }, ms);
+          fetch(SERVERS[id].ping + '?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store' }).then(function () { if (!done) { done = true; clearTimeout(t); ok(true); } }, function () { if (!done) { done = true; clearTimeout(t); ok(false); } });
+        });
+      }
       function $(i) { return document.getElementById(i); }
+      var frame = document.getElementById('frame'), boot = document.getElementById('boot'), steps = document.querySelectorAll('#steps li'), meter = document.getElementById('meter'), where = document.getElementById('where');
       // A website, or words to search for
       function toUrl(text) {
         text = String(text || '').trim(); if (!text) return '';
@@ -111,8 +133,11 @@
         return 'https://duckduckgo.com/?q=' + encodeURIComponent(text);
       }
       var run = 0;
-      function launch(url) {
-        var me = ++run, t0 = performance.now(), loaded = false, shown = 0;
+      function sub(i, text) { steps[i].querySelector('em').textContent = text; }
+      var SUBS = ['Connecting to ScrollHub’s proxy server', 'The proxy is fetching the website for you', 'Opening the website here'];
+      function launch(url, forced) {
+        var me = ++run, t0 = performance.now(), loaded = false, shown = 0, switched = !!forced;
+        showServer(); SUBS.forEach(function (t, i) { sub(i, t); });
         where.value = url;
         $('target').textContent = url.replace(/^https?:\/\//, '');
         boot.classList.remove('out', 'go'); meter.style.width = '0%'; $('slow').textContent = '';
@@ -131,17 +156,42 @@
           setTimeout(function () { if (me === run) boot.classList.add('out'); }, 900);
         }
         step(0);
-        setTimeout(function () { step(1); frame.src = PROXY + url; }, 1700);    // hand the link to ScrollHub's proxy
-        setTimeout(function () { step(2); if (loaded) setTimeout(finish, 1200); }, 3400);
+        // while step 1 is on screen, check the server; switch to the backup if it's blocked
+        var check = forced ? Promise.resolve(true) : reachable(server, 3500);
+        var wait = new Promise(function (r) { setTimeout(r, 1700); });
+        Promise.all([check, wait]).then(function (r) {
+          if (me !== run) return;
+          if (!r[0]) return reachable(other(server), 3500).then(function (ok2) {
+            if (me !== run) return;
+            if (ok2) { server = other(server); showServer(); sub(0, SERVERS[other(server)].name + ' is blocked here, so the backup server took over'); }
+            go();
+          });
+          go();
+        });
+        function go() {
+          if (me !== run) return;
+          step(1); frame.src = SERVERS[server].link(url);
+          setTimeout(function () { step(2); if (loaded) setTimeout(finish, 1200); }, 1700);
+        }
+        function backupButton(text) {
+          var s = $('slow'); s.textContent = text;
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Try the ' + SERVERS[other(server)].name + ' server';
+          b.onclick = function () { server = other(server); launch(url, true); };
+          s.appendChild(b);
+        }
         frame.onload = function () { if (me !== run || !frame.src || frame.src === 'about:blank') return; loaded = true; if (shown >= 2) setTimeout(finish, 1200); };
-        setTimeout(function () { if (me === run && !loaded) $('slow').textContent = 'The proxy is waking up. This can take a few seconds the first time.'; }, 8000);
-        setTimeout(function () { if (me === run && !loaded) { loaded = true; finish(); } }, 20000); // never trap anyone on the loader
+        setTimeout(function () { if (me === run && !loaded) backupButton('The proxy is waking up. This can take a few seconds the first time.'); }, 9000);
+        // no answer after 16s: switch to the other server once by itself
+        setTimeout(function () { if (me === run && !loaded && !switched && pick() === 'auto') { server = other(server); launch(url, true); } }, 16000);
+        setTimeout(function () { if (me === run && !loaded) { loaded = true; finish(); } }, 30000); // never trap anyone on the loader
         try { history.replaceState(null, '', '?u=' + encodeURIComponent(url)); } catch (e) {}
       }
       $('addr').addEventListener('submit', function (e) { e.preventDefault(); var u = toUrl(where.value); if (u) launch(u); where.blur(); });
-      $('newtab').onclick = function () { var u = toUrl(where.value); if (u) window.open(PROXY + u, '_blank'); };
+      $('newtab').onclick = function () { var u = toUrl(where.value); if (u) window.open(SERVERS[server].link(u), '_blank'); };
       $('reload').onclick = function () { var u = toUrl(where.value); if (u) launch(u); };
       $('full').onclick = function () { var s = $('stage'), f = s.requestFullscreen || s.webkitRequestFullscreen; if (f) { var r = f.call(s); if (r && r.catch) r.catch(function () {}); } };
+      $('srv').onclick = function () { server = other(server); showServer(); var u = toUrl(where.value); if (u) launch(u, true); };
+      showServer();
       var start = toUrl(new URLSearchParams(location.search).get('u'));
       if (start) launch(start);
       else { boot.classList.add('out'); where.focus(); }

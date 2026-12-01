@@ -5,7 +5,7 @@
 // Settings live in this browser (localStorage). The ⚙ Settings button opens the panel.
 (function () {
   var KEY = 'lsite-plus:settings';
-  var DEF = { disguise: 'none', panicKey: 'esc2', panicUrl: 'https://classroom.google.com/', autoBlank: false, leaveBehind: true, popups: true, motion: true };
+  var DEF = { disguise: 'none', panicKey: 'esc2', panicUrl: 'https://classroom.google.com/', autoBlank: false, leaveBehind: true, popups: true, motion: true, proxy: 'auto' };
   function icon(svg) { return 'data:image/svg+xml,' + encodeURIComponent(svg); }
   var DISGUISES = {
     none: { label: 'Off (show lsite plus)' },
@@ -172,6 +172,15 @@
     siteSel.addEventListener('change', function () { if (siteSel.value === 'custom') { urlIn.hidden = false; urlIn.focus(); } else { urlIn.hidden = true; set('panicUrl', siteSel.value); } });
     urlIn.addEventListener('change', function () { var v = urlIn.value.trim(); if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v; if (v) set('panicUrl', v); });
     pan.appendChild(el('div', { class: 'two' }, [keySel, siteSel])); pan.appendChild(urlIn); box.appendChild(pan);
+
+    // Proxy server
+    var prx = el('div', { class: 'sec' });
+    prx.appendChild(el('h3', { text: 'Browse server' }));
+    prx.appendChild(el('p', { text: 'Which proxy opens websites on the Browse page. Auto uses PeteZah and switches to ScrollHub’s server if PeteZah is blocked or slow.' }));
+    var pSel = el('select', { 'aria-label': 'Browse server' });
+    [['auto', 'Auto (recommended)'], ['petezah', 'PeteZah only'], ['scrollhub', 'ScrollHub only']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (S.proxy === o[0]) op.selected = true; pSel.appendChild(op); });
+    pSel.addEventListener('change', function () { set('proxy', pSel.value); });
+    prx.appendChild(pSel); box.appendChild(prx);
 
     // Other
     var oth = el('div', { class: 'sec' });
