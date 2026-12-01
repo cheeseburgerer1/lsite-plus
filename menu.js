@@ -96,7 +96,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 if (slides.length > 1 && !reducedMotion.matches) {
   slideCount.setAttribute('aria-live', 'off');
   const timer = setInterval(() => {
-    if (document.hidden || carousel.matches(':hover')) return;
+    if (document.hidden || carousel.matches(':hover') || document.documentElement.classList.contains('saver')) return;
     goToSlide(((requestedIndex ?? activeIndex) + 1) % slides.length);
   }, 6000);
   const stop = () => { clearInterval(timer); slideCount.setAttribute('aria-live', 'polite'); };

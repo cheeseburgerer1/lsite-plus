@@ -35,7 +35,8 @@ Most games load from a free CDN (jsDelivr), so they don't use your Render at all
   - Turn animations or pop-up messages off.
   - Install lsite plus as an app.
   - Pick the browse server.
-- The panic key also works inside games, including PolyTrack and Cookie Clicker. Cookie Clicker saves first.
+  - **Battery saver:** on by itself for iPads and phones. Games run at up to 60 frames a second and slightly lower sharpness, and the site skips its heavier effects.
+- The panic key also works inside games, including PolyTrack and Cookie Clicker. Cookie Clicker saves first. On an iPad, tap the screen with three fingers at once.
 
 ### Link checker
 A new **Link checker** tab checks every lsite link from the visitor's own network, with a cloud animation. Each link shows **Working**, **Waking up** or **Can't reach**, plus buttons to copy or open it.

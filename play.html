@@ -98,6 +98,24 @@
           '<script src="' + RUFFLE + '"><\/script></head><body><script>window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={autoplay:"on",unmuteOverlay:"hidden",letterbox:"on"};' +
           'addEventListener("load",function(){if(!RufflePlayer.newest){document.body.innerHTML="<p style=\\"color:#fff;font:16px sans-serif;padding:24px\\">The Flash player couldn’t load. Your network may block unpkg.com.</p>";return;}var p=RufflePlayer.newest().createPlayer();document.body.appendChild(p);p.load(' + JSON.stringify(swf) + ');});<\/script></body></html>';
       }
+      // Battery saver (Settings): on iPads and phones unless it's turned off. Caps games at 60 frames a
+      // second (iPad Pro screens run at 120) and at 1.5x sharpness, which cuts how hard the iPad works.
+      function saverOn() {
+        var v = 'auto'; try { v = JSON.parse(localStorage.getItem('lsite-plus:settings') || '{}').saver || 'auto'; } catch (e) {}
+        var touch = /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || matchMedia('(hover: none) and (pointer: coarse)').matches;
+        return v === 'on' || (v !== 'off' && touch);
+      }
+      var SAVER = '<script>(function(){var R=window.requestAnimationFrame,C=window.cancelAnimationFrame;if(R){var n=0,m={},last=0;' +
+        'window.requestAnimationFrame=function(cb){var id=++n;function t(ts){var d=ts-last;if(d>0&&d<15){m[id]=R.call(window,t);return;}last=ts;delete m[id];cb(ts);}m[id]=R.call(window,t);return id;};' +
+        'window.cancelAnimationFrame=function(id){if(m[id]!==undefined){C.call(window,m[id]);delete m[id];}else C.call(window,id);};}' +
+        'try{var r=Math.min(window.devicePixelRatio||1,1.5);Object.defineProperty(window,"devicePixelRatio",{get:function(){return r;},configurable:true});}catch(e){}})();<\/script>';
+      function addSaver(html) {
+        if (!saverOn()) return html;
+        var m = html.match(/<head[^>]*>/i) || html.match(/<html[^>]*>/i);
+        if (m) return html.slice(0, m.index + m[0].length) + SAVER + html.slice(m.index + m[0].length);
+        var d = html.match(/^\s*<!doctype[^>]*>/i);
+        return d ? d[0] + SAVER + html.slice(d[0].length) : SAVER + html;
+      }
       function load() {
         $('spin').hidden = false; $('btns').hidden = true; msg.textContent = 'Getting the game ready…'; wait.hidden = false;
         var ctrl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
@@ -107,6 +125,7 @@
           var html = unwrap(text);
           var swf = html.match(/(?:src|value)=['"]((?:https?:)?\/\/[^'"]+\.swf(?:\?[^'"]*)?)['"]/i);
           if (swf) html = flashPage(swf[1].indexOf('//') === 0 ? 'https:' + swf[1] : swf[1]);
+          html = addSaver(html);
           if (lastUrl) URL.revokeObjectURL(lastUrl);
           lastUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
           frame.onload = function () { wait.hidden = true; if (window.lsiteWatchFrame) lsiteWatchFrame(frame); try { frame.focus(); } catch (e) {} };

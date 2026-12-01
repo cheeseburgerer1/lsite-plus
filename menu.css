@@ -78,6 +78,8 @@ section { scroll-margin-top: 84px; }
 .carousel-track::-webkit-scrollbar { display: none; }
 .carousel-track:focus-visible { outline-offset: -4px; }
 .featured-card { position: relative; flex: 0 0 100%; scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: clamp(20px, 4vw, 56px); padding: clamp(22px, 4vw, 52px) clamp(22px, 4vw, 52px) 84px; min-height: clamp(320px, 38vw, 460px); isolation: isolate; overflow: hidden; }
+html.saver .site-header { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10, 10, 11, .97); }
+html.saver .featured-bg { display: none; }
 .featured-bg { position: absolute; inset: -40px; z-index: -2; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(42px) saturate(1.1) brightness(.7); opacity: .5; }
 .featured-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 10, 11, .97) 0%, rgba(10, 10, 11, .8) 45%, rgba(10, 10, 11, .3) 100%), radial-gradient(ellipse 60% 80% at 0% 100%, rgba(255, 45, 63, .22), transparent 70%); }
 .featured-copy { display: grid; gap: 14px; justify-items: start; min-width: 0; }

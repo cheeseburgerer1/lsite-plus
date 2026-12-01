@@ -27,6 +27,7 @@
     .sky.small .cloud { transform: scale(.45); }
     .cloud svg { display: block; width: 100%; height: auto; animation: lc-float 3.2s ease-in-out infinite; }
     .cloud .shine { stroke-dasharray: 60 400; animation: lc-trace 1.6s linear infinite; }
+    .sky.done .cloud svg, .sky.small .cloud svg { animation: none; }
     .sky.done .cloud .shine { animation: none; stroke-dasharray: none; opacity: 0; transition: opacity .4s; }
     .sky-label { position: absolute; top: 12px; left: 0; right: 0; text-align: center; color: var(--muted); font-weight: 700; font-size: 14px; transition: opacity .3s; }
     .sky.small .sky-label { opacity: 0; }

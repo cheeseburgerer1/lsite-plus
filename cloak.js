@@ -5,7 +5,7 @@
 // Settings live in this browser (localStorage). The ⚙ Settings button opens the panel.
 (function () {
   var KEY = 'lsite-plus:settings';
-  var DEF = { disguise: 'none', panicKey: 'esc2', panicUrl: 'https://classroom.google.com/', autoBlank: false, leaveBehind: true, popups: true, motion: true, proxy: 'auto' };
+  var DEF = { disguise: 'none', panicKey: 'esc2', panicUrl: 'https://classroom.google.com/', autoBlank: false, leaveBehind: true, popups: true, motion: true, proxy: 'auto', saver: 'auto' };
   function icon(svg) { return 'data:image/svg+xml,' + encodeURIComponent(svg); }
   var DISGUISES = {
     none: { label: 'Off (show lsite plus)' },
@@ -21,6 +21,9 @@
   // the old Hide tab switch turns into the Google Docs disguise
   try { if (localStorage.getItem('lsite-plus:cloak') === '1' && !localStorage.getItem(KEY)) { var o0 = load(); o0.disguise = 'docs'; save(o0); } } catch (e) {}
   var S = load();
+  // iPads and phones: Battery saver is on unless it's turned off in Settings
+  var TOUCH = /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || matchMedia('(hover: none) and (pointer: coarse)').matches;
+  function saverOn() { return S.saver === 'on' || (S.saver !== 'off' && TOUCH); }
   var inBlank = false; try { inBlank = window.top !== window && window.top.document.documentElement.hasAttribute('data-lsite-blank'); } catch (e) {}
 
   // ---------- tab disguise ----------
@@ -37,6 +40,7 @@
     else { document.title = realTitle; if (realIcon) l.href = realIcon; else l.removeAttribute('href'); }
     if (inBlank) { try { var bd = d.title ? d : DISGUISES.docs, td = window.top.document, tl = iconLink(td); td.title = bd.title; tl.href = bd.icon; } catch (e) {} } // a hidden tab always wears a disguise
     document.documentElement.classList.toggle('no-motion', !S.motion);
+    document.documentElement.classList.toggle('saver', saverOn());
   }
   new MutationObserver(function () {
     var d = DISGUISES[S.disguise] || DISGUISES.none;
@@ -80,7 +84,10 @@
     var now = Date.now(); if (now - lastEsc < 600) panic(); lastEsc = now;
   }
   addEventListener('keydown', onKey, true);
-  window.lsiteWatchFrame = function (frame) { try { frame.contentWindow.addEventListener('keydown', onKey, true); } catch (e) {} };
+  // On an iPad there's usually no Esc key: tap the screen with three fingers at once instead
+  function onTouch(e) { if (S.panicKey !== 'off' && e.touches && e.touches.length >= 3) panic(); }
+  addEventListener('touchstart', onTouch, { capture: true, passive: true });
+  window.lsiteWatchFrame = function (frame) { try { frame.contentWindow.addEventListener('keydown', onKey, true); frame.contentWindow.addEventListener('touchstart', onTouch, { capture: true, passive: true }); } catch (e) {} };
 
   // ---------- install as an app ----------
   var installEvt = null;
@@ -183,7 +190,7 @@
     // Panic
     var pan = el('div', { class: 'sec' });
     pan.appendChild(el('h3', { text: 'Panic key' }));
-    pan.appendChild(el('p', { text: 'Jumps straight to a school page. Cookie Clicker saves first.' }));
+    pan.appendChild(el('p', { text: 'Jumps straight to a school page. Cookie Clicker saves first. On an iPad or phone, tap the screen with three fingers at once.' }));
     var keySel = el('select', { 'aria-label': 'Panic key' }); [['esc2', 'Esc twice'], ['backtick', '` key (above Tab)'], ['off', 'Off']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (S.panicKey === o[0]) op.selected = true; keySel.appendChild(op); });
     keySel.addEventListener('change', function () { set('panicKey', keySel.value); });
     var siteSel = el('select', { 'aria-label': 'Panic page' }); var known = false;
@@ -216,6 +223,15 @@
     pSel.addEventListener('change', function () { set('proxy', pSel.value); });
     prx.appendChild(pSel); box.appendChild(prx);
 
+    // Battery saver
+    var sav = el('div', { class: 'sec' });
+    sav.appendChild(el('h3', { text: 'Battery saver' }));
+    sav.appendChild(el('p', { text: 'Games run at up to 60 frames a second and a slightly lower sharpness, and the site skips its heavier effects. It makes a big difference on iPads.' }));
+    var sSel = el('select', { 'aria-label': 'Battery saver' });
+    [['auto', 'Auto (on for iPads and phones)'], ['on', 'Always on'], ['off', 'Off']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (S.saver === o[0]) op.selected = true; sSel.appendChild(op); });
+    sSel.addEventListener('change', function () { set('saver', sSel.value); note('Battery saver ' + (saverOn() ? 'is on' : 'is off') + '. Games pick it up the next time they start.'); });
+    sav.appendChild(sSel); box.appendChild(sav);
+
     // Other
     var oth = el('div', { class: 'sec' });
     oth.appendChild(el('h3', { text: 'Other' }));
@@ -233,7 +249,7 @@
     document.addEventListener('keydown', esc, true);
     document.body.appendChild(wrap); requestAnimationFrame(function () { wrap.classList.add('in'); x.focus(); });
   }
-  window.lsiteSettings = { get: function () { return Object.assign({}, S); }, open: openSettings, install: install };
+  window.lsiteSettings = { get: function () { return Object.assign({}, S); }, open: openSettings, install: install, saverOn: saverOn };
 
   function addButtons() {
     var nav = document.querySelector('.site-nav');
