@@ -179,3 +179,9 @@ section { scroll-margin-top: 84px; }
 .about-page .back { display: inline-flex; margin-top: 10px; padding: 12px 20px; border-radius: 999px; background: linear-gradient(180deg, var(--coral), var(--coral-deep)); color: #fff; font-weight: 800; text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* hide-tab button in the header */
+.cloak-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 14px; font-weight: 650; cursor: pointer; white-space: nowrap; transition: color .2s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease); }
+.cloak-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cloak-btn:hover { color: var(--text); border-color: #45454b; }
+.cloak-btn[aria-pressed="true"] { color: #fff; background: var(--coral); border-color: var(--coral); }

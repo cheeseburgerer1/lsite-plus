@@ -26,6 +26,8 @@ window.LSITE_GAMES = [
   { id: 'ragdoll-archers', title: 'Ragdoll Archers', genre: 'Action', art: 'ragdollarchers', src: CDN + 'clragdollarchers.html', description: 'Floppy archery duels. Aim, pull back and knock your rival over.' },
   { id: 'ragdoll-hit', title: 'Ragdoll Hit', genre: 'Action', art: 'ragdollhit', frame: 'https://petezahgames.com/storage/ag/originals/ragdoll-hit/index.html', description: 'Wobbly ragdoll fights. Land the hits before you fall over.' },
   { id: 'paper-io', title: 'Paper.io', genre: 'Arcade', art: 'paperio', src: CDN + 'clpaperio.html', description: 'Claim land by drawing loops. Don’t let anyone cut your tail.' },
+  { id: 'drift-boss', title: 'Drift Boss', genre: 'Racing', art: 'driftboss', src: CDN + 'cldriftboss.html', description: 'Tap to drift around the corners. One wrong turn and you fall off.' },
+  { id: 'drive-mad', title: 'Drive Mad', genre: 'Racing', art: 'drivemad', src: CDN + 'cldrivemad.html', description: 'Get your truck to the finish line in one piece, over ramps and bridges.' },
   { id: 'stickman-duel', title: 'Stickman Duel', genre: 'Stickman', art: 'stickmanduel', src: CDN + 'clstickmanduel.html', description: 'Floppy stickman fights with guns and swords, for one or two players.' },
   { id: 'stick-war-2', title: 'Stick War 2', genre: 'Stickman', art: 'stickwar2', src: CDN + 'clstickwar2.html', description: 'Build a stick army, mine gold and conquer every nation.' },
   { id: 'henry-stickmin-escaping-the-prison', title: 'Henry Stickmin: Escaping the Prison', genre: 'Stickman', art: 'stickminescapingprison', src: CDN + 'clstickminescapingprison.html', description: 'Pick how Henry breaks out. Every choice ends in a different (usually funny) way.' },

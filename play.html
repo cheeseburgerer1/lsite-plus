@@ -15,6 +15,9 @@
     .bar { flex: none; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); background: var(--bg); border-bottom: 1px solid var(--line); }
     .bar a, .bar button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: 700 14px Roboto, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
     .bar a:hover, .bar button:hover { border-color: var(--gold); }
+    .cloak-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .cloak-btn[aria-pressed="true"] { background: var(--coral) !important; border-color: var(--coral) !important; }
+    @media (max-width: 520px) { .cloak-btn span { display: none; } }
     .bar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
     .bar img { width: 22px; height: 22px; }
     .title { flex: 1; min-width: 0; font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -34,11 +37,13 @@
     @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
   </style>
   <script src="games.js"></script>
+  <script src="cloak.js" defer></script>
 </head>
 <body>
   <div class="bar">
     <a href="./#games" aria-label="Back to lsite plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><img src="images/logo.svg" alt=""></a>
     <div class="title" id="title">Loading</div>
+    <div class="site-nav" style="display:contents"><span id="suggestions-link" hidden></span></div>
     <button type="button" id="reload" aria-label="Restart the game" title="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
     <button type="button" id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
@@ -100,7 +105,7 @@
           if (swf) html = flashPage(swf[1].indexOf('//') === 0 ? 'https:' + swf[1] : swf[1]);
           if (lastUrl) URL.revokeObjectURL(lastUrl);
           lastUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-          frame.onload = function () { wait.hidden = true; try { frame.focus(); } catch (e) {} };
+          frame.onload = function () { wait.hidden = true; if (window.lsiteWatchFrame) lsiteWatchFrame(frame); try { frame.focus(); } catch (e) {} };
           frame.src = lastUrl;
         }).catch(function () {
           clearTimeout(timer);
