@@ -1,5 +1,6 @@
 // Every game on lsite plus. Shared by the home page (menu.js) and the player (play.html).
 //   url:  a page on this site (Cookie Clicker, PolyTrack, Wordle+ live in their own folders)
+//   frame: a game page on another site, shown as-is.
 //   src:  a game file on jsDelivr. play.html loads it straight from there, so playing
 //         costs this site's server nothing.
 const CDN = 'https://cdn.jsdelivr.net/gh/nexorainteractives/Nexora-Assets@main/games/';
@@ -22,6 +23,8 @@ window.LSITE_GAMES = [
   { id: 'fireboy-and-watergirl', title: 'Fireboy and Watergirl', genre: 'Puzzle', art: 'fireboyandwatergirl', src: CDN + 'clfireboyandwatergirl.html', description: 'Two players, one temple. Work together to reach the exits.' },
   { id: 'run-3', title: 'Run 3', genre: 'Arcade', art: 'run3', src: CDN + 'clrun3.html', description: 'Run and jump through a tunnel in space. Gravity follows the walls.' },
   { id: 'age-of-war', title: 'Age of War', genre: 'Strategy', art: 'ageofwar', src: CDN + 'clageofwar.html', description: 'Defend your base and evolve from the Stone Age to the future.' },
+  { id: 'ragdoll-archers', title: 'Ragdoll Archers', genre: 'Action', art: 'ragdollarchers', src: CDN + 'clragdollarchers.html', description: 'Floppy archery duels. Aim, pull back and knock your rival over.' },
+  { id: 'ragdoll-hit', title: 'Ragdoll Hit', genre: 'Action', art: 'ragdollhit', frame: 'https://petezahgames.com/storage/ag/originals/ragdoll-hit/index.html', description: 'Wobbly ragdoll fights. Land the hits before you fall over.' },
   { id: 'paper-io', title: 'Paper.io', genre: 'Arcade', art: 'paperio', src: CDN + 'clpaperio.html', description: 'Claim land by drawing loops. Don’t let anyone cut your tail.' },
 ];
 

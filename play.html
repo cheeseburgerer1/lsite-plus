@@ -63,6 +63,14 @@
       function $(i) { return document.getElementById(i); }
       if (!game) { $('title').textContent = 'Game not found'; $('wait-title').textContent = 'Game not found'; msg.textContent = 'That game isn’t on lsite plus.'; $('spin').hidden = true; $('btns').hidden = false; $('retry').hidden = true; return; }
       if (game.url) { location.replace(game.url); return; }
+      if (game.frame) { // a page hosted somewhere else: just show it
+        document.title = game.title + ' | lsite plus'; $('title').textContent = game.title;
+        frame.onload = function () { wait.hidden = true; }; frame.src = game.frame;
+        $('wait-title').textContent = game.title; $('cover').src = $('bg').src = 'images/games/' + game.art + '.webp';
+        $('reload').onclick = function () { frame.src = game.frame; };
+        $('full').onclick = function () { var s = $('stage'), f = s.requestFullscreen || s.webkitRequestFullscreen; if (f) { var r = f.call(s); if (r && r.catch) r.catch(function () {}); } };
+        return;
+      }
       document.title = game.title + ' | lsite plus';
       $('title').textContent = game.title; $('wait-title').textContent = game.title;
       $('cover').src = $('bg').src = 'images/games/' + game.art + '.webp';
