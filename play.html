@@ -109,12 +109,22 @@
         'window.requestAnimationFrame=function(cb){var id=++n;function t(ts){var d=ts-last;if(d>0&&d<15){m[id]=R.call(window,t);return;}last=ts;delete m[id];cb(ts);}m[id]=R.call(window,t);return id;};' +
         'window.cancelAnimationFrame=function(id){if(m[id]!==undefined){C.call(window,m[id]);delete m[id];}else C.call(window,id);};}' +
         'try{var r=Math.min(window.devicePixelRatio||1,1.5);Object.defineProperty(window,"devicePixelRatio",{get:function(){return r;},configurable:true});}catch(e){}})();<\/script>';
-      function addSaver(html) {
-        if (!saverOn()) return html;
+      // Many game files are old Google Sites widgets that still call Google's widget helpers (gadgets.…,
+      // google.csi.…). Outside Google Sites those don't exist, so give them stand-ins that do nothing;
+      // otherwise the game shows an error box. Unity's own error boxes go to the console instead of alert().
+      var GADGETS = '<script>(function(){function n(){var f=function(){return p;};var p=new Proxy(f,{get:function(t,k){if(k===Symbol.toPrimitive)return function(){return "";};if(k==="then")return undefined;return p;},apply:function(){return p;}});return p;}' +
+        'var stub=n();if(!window.gadgets)window.gadgets=stub;window.google=window.google||{};if(!window.google.csi)window.google.csi=stub;if(!window._IG_Prefs)window._IG_Prefs=stub;' +
+        'window.alert=function(m){try{console.warn("game message:",m);}catch(e){}};})();<\/script>';
+      function inject(html, code) {
         var m = html.match(/<head[^>]*>/i) || html.match(/<html[^>]*>/i);
-        if (m) return html.slice(0, m.index + m[0].length) + SAVER + html.slice(m.index + m[0].length);
+        if (m) return html.slice(0, m.index + m[0].length) + code + html.slice(m.index + m[0].length);
         var d = html.match(/^\s*<!doctype[^>]*>/i);
-        return d ? d[0] + SAVER + html.slice(d[0].length) : SAVER + html;
+        return d ? d[0] + code + html.slice(d[0].length) : code + html;
+      }
+      function addSaver(html) {
+        html = inject(html, GADGETS);
+        if (!saverOn()) return html;
+        return inject(html, SAVER);
       }
       function load() {
         $('spin').hidden = false; $('btns').hidden = true; msg.textContent = 'Getting the game ready…'; wait.hidden = false;
