@@ -53,9 +53,11 @@
     .steps li.done { opacity: 1; transform: none; color: var(--text); }
     .steps li.done .dot { border-color: #4bd37b; background: #4bd37b; animation: none; }
     .steps li.done .dot::after { content: ""; width: 8px; height: 4px; border-left: 2.5px solid #0a0a0b; border-bottom: 2.5px solid #0a0a0b; transform: rotate(-45deg) translate(1px, -1px); }
+    .steps li .tx { display: grid; gap: 3px; }
+    .steps li em { font: 500 12.5px Roboto, system-ui, sans-serif; font-style: normal; color: var(--muted); }
     .steps li small { margin-left: auto; font: 600 12px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
     .meter { width: 100%; height: 6px; border-radius: 3px; background: #1f1f22; overflow: hidden; }
-    .meter b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c8101f, var(--coral), #ff8a94); box-shadow: 0 0 14px rgba(255, 45, 63, .7); transition: width .5s var(--ease); }
+    .meter b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c8101f, var(--coral), #ff8a94); box-shadow: 0 0 14px rgba(255, 45, 63, .7); transition: width 1.4s var(--ease); }
     .slow { color: var(--muted); font-size: 13px; text-align: center; min-height: 1em; }
     @media (prefers-reduced-motion: reduce) { .boot::before, .orb i, .orb img { animation: none; } }
   </style>
@@ -70,6 +72,7 @@
       <input id="where" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search or type a website, using ScrollHub’s proxy">
     </form>
     <div class="site-nav" style="display:contents"><span id="suggestions-link" hidden></span></div>
+    <button type="button" id="newtab" aria-label="Open in a new tab" title="Open in a new tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
     <button type="button" id="reload" aria-label="Reload" title="Reload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
     <button type="button" id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
@@ -80,9 +83,9 @@
         <div class="orb" aria-hidden="true"><i></i><i></i><i></i><img src="images/logo.svg" alt=""><span class="burst"></span></div>
         <div class="target" id="target"></div>
         <ol class="steps" id="steps">
-          <li><span class="dot"></span>Routing ScrollHub’s proxy<small id="ms1"></small></li>
-          <li><span class="dot"></span>ScrollHub proxy grabbed<small id="ms2"></small></li>
-          <li><span class="dot"></span>Launching<small id="ms3"></small></li>
+          <li><span class="dot"></span><span class="tx">Routing ScrollHub’s proxy<em>Connecting to ScrollHub’s proxy server</em></span><small id="ms1"></small></li>
+          <li><span class="dot"></span><span class="tx">ScrollHub proxy grabbed<em>The proxy is fetching the website for you</em></span><small id="ms2"></small></li>
+          <li><span class="dot"></span><span class="tx">Launching<em>Opening the website here</em></span><small id="ms3"></small></li>
         </ol>
         <div class="meter" aria-hidden="true"><b id="meter"></b></div>
         <div class="slow" id="slow"></div>
@@ -93,7 +96,7 @@
     // Opens any website through ScrollHub's proxy (nothing on ScrollHub changes: this uses its
     // existing proxy page). lsite plus only shows the launch screen and the address bar.
     (function () {
-      var PROXY = 'https://scroll-backend-lkgl.onrender.com/iframe.html?url=/!!/';
+      var PROXY = 'https://scroll-backend-lkgl.onrender.com/embed.html#';
       var frame = document.getElementById('frame'), boot = document.getElementById('boot'), steps = document.querySelectorAll('#steps li'), meter = document.getElementById('meter'), where = document.getElementById('where');
       function $(i) { return document.getElementById(i); }
       // A website, or words to search for
@@ -121,17 +124,18 @@
           if (me !== run) return;
           steps.forEach(function (li) { li.className = 'done'; }); stamp(2); meter.style.width = '100%';
           boot.classList.add('go');
-          setTimeout(function () { if (me === run) boot.classList.add('out'); }, 550);
+          setTimeout(function () { if (me === run) boot.classList.add('out'); }, 900);
         }
         step(0);
-        setTimeout(function () { step(1); frame.src = PROXY + encodeURIComponent(url); }, 700);    // hand the link to ScrollHub's proxy
-        setTimeout(function () { step(2); if (loaded) setTimeout(finish, 350); }, 1500);
-        frame.onload = function () { if (me !== run || !frame.src || frame.src === 'about:blank') return; loaded = true; if (shown >= 2) setTimeout(finish, 350); };
-        setTimeout(function () { if (me === run && !loaded) $('slow').textContent = 'The proxy is waking up. This can take a few seconds the first time.'; }, 6000);
+        setTimeout(function () { step(1); frame.src = PROXY + encodeURIComponent(url); }, 1700);    // hand the link to ScrollHub's proxy
+        setTimeout(function () { step(2); if (loaded) setTimeout(finish, 1200); }, 3400);
+        frame.onload = function () { if (me !== run || !frame.src || frame.src === 'about:blank') return; loaded = true; if (shown >= 2) setTimeout(finish, 1200); };
+        setTimeout(function () { if (me === run && !loaded) $('slow').textContent = 'The proxy is waking up. This can take a few seconds the first time.'; }, 8000);
         setTimeout(function () { if (me === run && !loaded) { loaded = true; finish(); } }, 20000); // never trap anyone on the loader
         try { history.replaceState(null, '', '?u=' + encodeURIComponent(url)); } catch (e) {}
       }
       $('addr').addEventListener('submit', function (e) { e.preventDefault(); var u = toUrl(where.value); if (u) launch(u); where.blur(); });
+      $('newtab').onclick = function () { var u = toUrl(where.value); if (u) window.open(PROXY + encodeURIComponent(u), '_blank'); };
       $('reload').onclick = function () { var u = toUrl(where.value); if (u) launch(u); };
       $('full').onclick = function () { var s = $('stage'), f = s.requestFullscreen || s.webkitRequestFullscreen; if (f) { var r = f.call(s); if (r && r.catch) r.catch(function () {}); } };
       var start = toUrl(new URLSearchParams(location.search).get('u'));
