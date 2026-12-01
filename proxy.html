@@ -96,7 +96,9 @@
     // Opens any website through ScrollHub's proxy (nothing on ScrollHub changes: this uses its
     // existing proxy page). lsite plus only shows the launch screen and the address bar.
     (function () {
-      var PROXY = 'https://scroll-backend-lkgl.onrender.com/embed.html#';
+      // Sends the website straight to PeteZah's proxy servers (the same place ScrollHub's /!!/ route forwards to),
+      // so neither L Site's nor ScrollHub's server does the work.
+      var PROXY = 'https://petezahgames.com/!!/';
       var frame = document.getElementById('frame'), boot = document.getElementById('boot'), steps = document.querySelectorAll('#steps li'), meter = document.getElementById('meter'), where = document.getElementById('where');
       function $(i) { return document.getElementById(i); }
       // A website, or words to search for
@@ -127,7 +129,7 @@
           setTimeout(function () { if (me === run) boot.classList.add('out'); }, 900);
         }
         step(0);
-        setTimeout(function () { step(1); frame.src = PROXY + encodeURIComponent(url); }, 1700);    // hand the link to ScrollHub's proxy
+        setTimeout(function () { step(1); frame.src = PROXY + url; }, 1700);    // hand the link to ScrollHub's proxy
         setTimeout(function () { step(2); if (loaded) setTimeout(finish, 1200); }, 3400);
         frame.onload = function () { if (me !== run || !frame.src || frame.src === 'about:blank') return; loaded = true; if (shown >= 2) setTimeout(finish, 1200); };
         setTimeout(function () { if (me === run && !loaded) $('slow').textContent = 'The proxy is waking up. This can take a few seconds the first time.'; }, 8000);
@@ -135,7 +137,7 @@
         try { history.replaceState(null, '', '?u=' + encodeURIComponent(url)); } catch (e) {}
       }
       $('addr').addEventListener('submit', function (e) { e.preventDefault(); var u = toUrl(where.value); if (u) launch(u); where.blur(); });
-      $('newtab').onclick = function () { var u = toUrl(where.value); if (u) window.open(PROXY + encodeURIComponent(u), '_blank'); };
+      $('newtab').onclick = function () { var u = toUrl(where.value); if (u) window.open(PROXY + u, '_blank'); };
       $('reload').onclick = function () { var u = toUrl(where.value); if (u) launch(u); };
       $('full').onclick = function () { var s = $('stage'), f = s.requestFullscreen || s.webkitRequestFullscreen; if (f) { var r = f.call(s); if (r && r.catch) r.catch(function () {}); } };
       var start = toUrl(new URLSearchParams(location.search).get('u'));
