@@ -31,6 +31,7 @@
 
     /* the launch sequence */
     .boot { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: radial-gradient(ellipse 60% 50% at 50% 45%, rgba(255, 45, 63, .18), transparent 70%), var(--bg); overflow: hidden; transition: opacity .5s var(--ease), transform .6s var(--ease); }
+    .boot[hidden] { display: none; }
     .boot.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
     .boot::before { content: ""; position: absolute; inset: -50%; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 48px), repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 48px); transform: perspective(600px) rotateX(55deg) translateY(-10%); animation: grid 3s linear infinite; }
     @keyframes grid { to { background-position: 0 48px, 0 48px; } }
@@ -135,6 +136,12 @@
         return 'https://duckduckgo.com/?q=' + encodeURIComponent(text);
       }
       var run = 0;
+      // websites the main server already knows in this browser
+      var WKEY = 'lsite-plus:proxy-warm';
+      function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
+      function warmList() { try { return JSON.parse(localStorage.getItem(WKEY) || '{}'); } catch (e) { return {}; } }
+      function warm(h) { var t = warmList()[h]; return t && Date.now() - t < 6 * 3600 * 1000; }
+      function remember(h) { try { var l = warmList(); l[h] = Date.now(); var k = Object.keys(l); if (k.length > 200) delete l[k[0]]; localStorage.setItem(WKEY, JSON.stringify(l)); } catch (e) {} }
       function sub(i, text) { steps[i].querySelector('em').textContent = text; }
       var SUBS = ['Connecting to ScrollHub’s proxy server', 'The proxy is fetching the website for you', 'Opening the website here'];
       function launch(url, forced) {
@@ -142,7 +149,7 @@
         showServer(); SUBS.forEach(function (t, i) { sub(i, t); });
         where.value = url;
         $('target').textContent = url.replace(/^https?:\/\//, '');
-        boot.classList.remove('out', 'go'); meter.style.width = '0%'; $('slow').textContent = '';
+        boot.hidden = false; boot.classList.remove('out', 'go'); meter.style.width = '0%'; $('slow').textContent = '';
         steps.forEach(function (li) { li.className = ''; li.querySelector('small').textContent = ''; });
         function stamp(i) { steps[i].querySelector('small').textContent = Math.round(performance.now() - t0) + 'ms'; }
         function step(i) { // light up step i, finish the ones before it
@@ -155,7 +162,7 @@
           if (me !== run) return;
           steps.forEach(function (li) { li.className = 'done'; }); stamp(2); meter.style.width = '100%';
           boot.classList.add('go');
-          setTimeout(function () { if (me === run) boot.classList.add('out'); }, 900);
+          setTimeout(function () { if (me === run) { boot.classList.add('out'); setTimeout(function () { if (me === run) boot.hidden = true; }, 700); } }, 900); // hidden = its animations stop
         }
         step(0);
         // while step 1 is on screen, check the server; switch to the backup if it's blocked
@@ -172,7 +179,19 @@
         });
         function go() {
           if (me !== run) return;
-          step(1); frame.src = SERVERS[server].link(url);
+          step(1);
+          var link = SERVERS[server].link(url), h = host(url);
+          if (server === 'petezah' && !warm(h)) {
+            // The main server turns away the very first visit to each website when it's opened inside
+            // another page, then works from the second visit on. So the first time, open it twice.
+            frame.onload = function () {
+              if (me !== run) return;
+              remember(h);
+              frame.onload = done;
+              setTimeout(function () { if (me === run) frame.src = link; }, 250);
+            };
+          } else frame.onload = done;
+          frame.src = link;
           setTimeout(function () { step(2); if (loaded) setTimeout(finish, 1200); }, 1700);
         }
         function backupButton(text) {
@@ -181,7 +200,7 @@
           b.onclick = function () { server = other(server); launch(url, true); };
           s.appendChild(b);
         }
-        frame.onload = function () { if (me !== run || !frame.src || frame.src === 'about:blank') return; loaded = true; if (shown >= 2) setTimeout(finish, 1200); };
+        function done() { if (me !== run || !frame.src || frame.src === 'about:blank') return; loaded = true; if (shown >= 2) setTimeout(finish, 1200); }
         setTimeout(function () { if (me === run && !loaded) backupButton('The proxy is waking up. This can take a few seconds the first time.'); }, 9000);
         // no answer after 16s: switch to the other server once by itself
         setTimeout(function () { if (me === run && !loaded && !switched && pick() === 'auto') { server = other(server); launch(url, true); } }, 16000);
@@ -190,13 +209,13 @@
       }
       $('addr').addEventListener('submit', function (e) { e.preventDefault(); var u = toUrl(where.value); if (u) launch(u); where.blur(); });
       $('newtab').onclick = function () { var u = toUrl(where.value); if (u) window.open(SERVERS[server].link(u), '_blank'); };
-      $('reload').onclick = function () { var u = toUrl(where.value); if (u) launch(u); };
+      $('reload').onclick = function () { var u = toUrl(where.value); if (!u) return; try { var l = warmList(); delete l[host(u)]; localStorage.setItem(WKEY, JSON.stringify(l)); } catch (e) {} launch(u); }; // a blank page? reload opens it fresh
       $('full').onclick = function () { var s = $('stage'), f = s.requestFullscreen || s.webkitRequestFullscreen; if (f) { var r = f.call(s); if (r && r.catch) r.catch(function () {}); } };
       $('srv').onclick = function () { server = other(server); showServer(); var u = toUrl(where.value); if (u) launch(u, true); };
       showServer();
       var start = toUrl(new URLSearchParams(location.search).get('u'));
       if (start) launch(start);
-      else { boot.classList.add('out'); where.focus(); }
+      else { boot.classList.add('out'); boot.hidden = true; where.focus(); }
     })();
   </script>
 </body>
