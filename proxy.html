@@ -137,7 +137,15 @@
           sj = new C({ prefix: BASE + 'scramjet/', files: { wasm: BASE + 'scram/scramjet.wasm.wasm', all: BASE + 'scram/scramjet.all.js', sync: BASE + 'scram/scramjet.sync.js' } });
           await sj.init();
           var conn = new BareMux.BareMuxConnection(BASE + 'baremux/worker.js');
-          await conn.setTransport(BASE + 'epoxy/index.mjs', [{ wisp: WISP }]);
+          // libcurl (github.com/MercuryWorkshop/libcurl-transport) carries the pages through ScrollHub's server.
+          // It handles YouTube; the other common one, Epoxy, fails there.
+          await conn.setTransport(BASE + 'libcurl/index.mjs', [{ websocket: WISP }]);
+          // It takes a moment to start the first time: wait until it answers (this also wakes ScrollHub's server).
+          var client = new BareMux.BareClient();
+          for (var i = 0; i < 40; i++) {
+            try { await client.fetch('https://example.com/'); break; }
+            catch (e) { if (!/wasm not loaded/i.test(String(e && e.message || e))) break; await new Promise(function (r) { setTimeout(r, 300); }); }
+          }
         })();
         sjReady.catch(function () { sjReady = null; });
         return sjReady;
