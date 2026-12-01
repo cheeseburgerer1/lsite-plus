@@ -81,7 +81,7 @@
       <input id="where" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search or type a website, using ScrollHub’s proxy">
     </form>
     <div class="site-nav" style="display:contents"><span id="suggestions-link" hidden></span></div>
-    <button type="button" class="srv" id="srv" title="Proxy server: tap to switch"><i></i><b id="srv-name">PeteZah</b></button>
+    <button type="button" class="srv" id="srv" title="Proxy server: tap to switch"><i></i><b id="srv-name">ScrollHub</b></button>
     <button type="button" id="newtab" aria-label="Open in a new tab" title="Open in a new tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
     <button type="button" id="reload" aria-label="Reload" title="Reload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
     <button type="button" id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -110,14 +110,14 @@
       // so neither L Site's nor ScrollHub's server does the work.
       // Two proxy servers. PeteZah goes first; if it's blocked or doesn't answer, ScrollHub's proxy is the backup.
       var SERVERS = {
-        petezah: { name: 'PeteZah', ping: 'https://petezahgames.com/favicon.ico', link: function (u) { return 'https://petezahgames.com/!!/' + u; } },
-        scrollhub: { name: 'ScrollHub', ping: 'https://scroll-backend-lkgl.onrender.com/favicon.ico', link: function (u) { return 'https://scroll-backend-lkgl.onrender.com/embed.html#' + encodeURIComponent(u); } },
+        petezah: { name: 'ScrollHub', label: 'main server', ping: 'https://petezahgames.com/favicon.ico', link: function (u) { return 'https://petezahgames.com/!!/' + u; } },
+        scrollhub: { name: 'ScrollHub 2', label: 'backup server', ping: 'https://scroll-backend-lkgl.onrender.com/favicon.ico', link: function (u) { return 'https://scroll-backend-lkgl.onrender.com/embed.html#' + encodeURIComponent(u); } },
       };
       var ORDER = ['petezah', 'scrollhub'];
       function pick() { try { var v = JSON.parse(localStorage.getItem('lsite-plus:settings') || '{}').proxy; return SERVERS[v] ? v : 'auto'; } catch (e) { return 'auto'; } }
       var server = pick() === 'auto' ? ORDER[0] : pick();
       function other(id) { return id === 'petezah' ? 'scrollhub' : 'petezah'; }
-      function showServer() { $('srv-name').textContent = SERVERS[server].name; $('srv').classList.toggle('backup', server !== ORDER[0]); $('srv').title = 'Using ' + SERVERS[server].name + '. Tap to switch to ' + SERVERS[other(server)].name; }
+      function showServer() { $('srv-name').textContent = SERVERS[server].name; $('srv').classList.toggle('backup', server !== ORDER[0]); $('srv').title = 'Using ScrollHub’s ' + SERVERS[server].label + '. Tap to switch to its ' + SERVERS[other(server)].label; }
       // Can this computer reach the server at all? (School filters block whole sites.)
       function reachable(id, ms) {
         return new Promise(function (ok) {
@@ -165,7 +165,7 @@
           if (me !== run) return;
           if (!r[0]) return reachable(other(server), 3500).then(function (ok2) {
             if (me !== run) return;
-            if (ok2) { server = other(server); showServer(); sub(0, SERVERS[other(server)].name + ' is blocked here, so the backup server took over'); }
+            if (ok2) { server = other(server); showServer(); sub(0, 'ScrollHub’s main server is blocked here, so its backup server took over'); }
             go();
           });
           go();
@@ -177,7 +177,7 @@
         }
         function backupButton(text) {
           var s = $('slow'); s.textContent = text;
-          var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Try the ' + SERVERS[other(server)].name + ' server';
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Try ScrollHub’s ' + SERVERS[other(server)].label;
           b.onclick = function () { server = other(server); launch(url, true); };
           s.appendChild(b);
         }
