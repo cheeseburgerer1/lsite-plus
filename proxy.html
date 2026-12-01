@@ -69,6 +69,8 @@
     @media (max-width: 560px) { .srv b { display: none; } }
     @media (prefers-reduced-motion: reduce) { .boot::before, .orb i, .orb img { animation: none; } }
   </style>
+  <script src="scram/scramjet.all.js"></script>
+  <script src="baremux/index.js"></script>
   <script src="cloak.js" defer></script>
   <script src="popups.js" defer></script>
   <script src="popup.js" defer></script>
@@ -104,25 +106,56 @@
     </div>
   </div>
   <script>
-    // Opens any website through ScrollHub's proxy (nothing on ScrollHub changes: this uses its
-    // existing proxy page). lsite plus only shows the launch screen and the address bar.
+    // Opens any website inside lsite plus.
+    //  Main server: Scramjet (github.com/MercuryWorkshop/scramjet), the open-source proxy behind Holy Unblocker.
+    //    It runs in the visitor's own browser (sw.js) and fetches pages through ScrollHub's server, so it never
+    //    uses lsite plus's Render. Handles big sites like YouTube.
+    //  Backup server: a simpler proxy that works for most sites, used if the main one is blocked or asleep.
     (function () {
-      // Sends the website straight to PeteZah's proxy servers (the same place ScrollHub's /!!/ route forwards to),
-      // so neither L Site's nor ScrollHub's server does the work.
-      // Two proxy servers. PeteZah goes first; if it's blocked or doesn't answer, ScrollHub's proxy is the backup.
+      var WISP = 'wss://scroll-backend-wlhx.onrender.com/'; // ScrollHub's server: change it here if it ever moves
+      try { WISP = localStorage.getItem('lsite-plus:wisp') || WISP; } catch (e) {} // or set it in this browser only, for testing
+      var BASE = new URL('./', location.href).pathname;
+      var sj = null, sjReady = null;
+      // Scramjet keeps its settings in this browser. If an older visit left them empty, start fresh.
+      async function repairDB() {
+        try {
+          if (!indexedDB.databases) return;
+          var list = await indexedDB.databases();
+          if (!list.some(function (d) { return d.name === '$scramjet'; })) return;
+          var empty = await new Promise(function (ok) { var q = indexedDB.open('$scramjet'); q.onsuccess = function () { var n = q.result.objectStoreNames.length; q.result.close(); ok(n === 0); }; q.onerror = function () { ok(false); }; });
+          if (empty) await new Promise(function (ok) { var q = indexedDB.deleteDatabase('$scramjet'); q.onsuccess = q.onerror = q.onblocked = function () { ok(); }; });
+        } catch (e) {}
+      }
+      function setupScramjet() {
+        if (sjReady) return sjReady;
+        sjReady = (async function () {
+          if (!('serviceWorker' in navigator) || !window.$scramjetLoadController || !window.BareMux) throw new Error('unsupported');
+          await navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE });
+          await navigator.serviceWorker.ready;
+          await repairDB();
+          var C = $scramjetLoadController().ScramjetController;
+          sj = new C({ prefix: BASE + 'scramjet/', files: { wasm: BASE + 'scram/scramjet.wasm.wasm', all: BASE + 'scram/scramjet.all.js', sync: BASE + 'scram/scramjet.sync.js' } });
+          await sj.init();
+          var conn = new BareMux.BareMuxConnection(BASE + 'baremux/worker.js');
+          await conn.setTransport(BASE + 'epoxy/index.mjs', [{ wisp: WISP }]);
+        })();
+        sjReady.catch(function () { sjReady = null; });
+        return sjReady;
+      }
       var SERVERS = {
-        petezah: { name: 'ScrollHub', label: 'main server', ping: 'https://petezahgames.com/favicon.ico', link: function (u) { return 'https://petezahgames.com/!!/' + u; } },
-        scrollhub: { name: 'ScrollHub 2', label: 'backup server', ping: 'https://scroll-backend-lkgl.onrender.com/favicon.ico', link: function (u) { return 'https://scroll-backend-lkgl.onrender.com/embed.html#' + encodeURIComponent(u); } },
+        scrollhub: { name: 'ScrollHub', label: 'main server', ping: WISP.replace(/^ws/, 'http') + 'favicon.ico' }, // also wakes the server up
+        petezah: { name: 'ScrollHub 2', label: 'backup server', ping: 'https://petezahgames.com/favicon.ico', link: function (u) { return 'https://petezahgames.com/!!/' + u; } },
       };
-      var ORDER = ['petezah', 'scrollhub'];
+      var ORDER = ['scrollhub', 'petezah'];
       function pick() { try { var v = JSON.parse(localStorage.getItem('lsite-plus:settings') || '{}').proxy; return SERVERS[v] ? v : 'auto'; } catch (e) { return 'auto'; } }
       var server = pick() === 'auto' ? ORDER[0] : pick();
       function other(id) { return id === 'petezah' ? 'scrollhub' : 'petezah'; }
       function showServer() { $('srv-name').textContent = SERVERS[server].name; $('srv').classList.toggle('backup', server !== ORDER[0]); $('srv').title = 'Using ScrollHub’s ' + SERVERS[server].label + '. Tap to switch to its ' + SERVERS[other(server)].label; }
-      // Can this computer reach the server at all? (School filters block whole sites.)
+      // Can this computer reach the server at all? School filters block whole sites. A server that's
+      // just slow (asleep and waking up) still counts as reachable.
       function reachable(id, ms) {
         return new Promise(function (ok) {
-          var done = false, t = setTimeout(function () { if (!done) { done = true; ok(false); } }, ms);
+          var done = false, t = setTimeout(function () { if (!done) { done = true; ok(true); } }, ms);
           fetch(SERVERS[id].ping + '?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store' }).then(function () { if (!done) { done = true; clearTimeout(t); ok(true); } }, function () { if (!done) { done = true; clearTimeout(t); ok(false); } });
         });
       }
@@ -180,8 +213,21 @@
         function go() {
           if (me !== run) return;
           step(1);
+          if (server === 'scrollhub') {
+            setupScramjet().then(function () {
+              if (me !== run) return;
+              frame.onload = done; frame.src = sj.encodeUrl(url);
+            }, function (err) {
+              try { console.warn('lsite plus: main server could not start', err); } catch (e) {}
+              if (me !== run) return;
+              server = other(server); showServer(); sub(0, 'The main server can’t start in this browser, so the backup server took over'); go2();
+            });
+          } else go2();
+          setTimeout(function () { step(2); if (loaded) setTimeout(finish, 1200); }, 1700);
+        }
+        function go2() {
           var link = SERVERS[server].link(url), h = host(url);
-          if (server === 'petezah' && !warm(h)) {
+          if (!warm(h)) {
             // The main server turns away the very first visit to each website when it's opened inside
             // another page, then works from the second visit on. So the first time, open it twice.
             frame.onload = function () {
@@ -192,7 +238,6 @@
             };
           } else frame.onload = done;
           frame.src = link;
-          setTimeout(function () { step(2); if (loaded) setTimeout(finish, 1200); }, 1700);
         }
         function backupButton(text) {
           var s = $('slow'); s.textContent = text;
@@ -208,7 +253,7 @@
         try { history.replaceState(null, '', '?u=' + encodeURIComponent(url)); } catch (e) {}
       }
       $('addr').addEventListener('submit', function (e) { e.preventDefault(); var u = toUrl(where.value); if (u) launch(u); where.blur(); });
-      $('newtab').onclick = function () { var u = toUrl(where.value); if (u) window.open(SERVERS[server].link(u), '_blank'); };
+      $('newtab').onclick = function () { var u = toUrl(where.value); if (!u) return; window.open(server === 'scrollhub' && sj ? sj.encodeUrl(u) : SERVERS.petezah.link(u), '_blank'); };
       $('reload').onclick = function () { var u = toUrl(where.value); if (!u) return; try { var l = warmList(); delete l[host(u)]; localStorage.setItem(WKEY, JSON.stringify(l)); } catch (e) {} launch(u); }; // a blank page? reload opens it fresh
       $('full').onclick = function () { var s = $('stage'), f = s.requestFullscreen || s.webkitRequestFullscreen; if (f) { var r = f.call(s); if (r && r.catch) r.catch(function () {}); } };
       $('srv').onclick = function () { server = other(server); showServer(); var u = toUrl(where.value); if (u) launch(u, true); };

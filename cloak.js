@@ -219,7 +219,7 @@
     prx.appendChild(el('h3', { text: 'Browse server' }));
     prx.appendChild(el('p', { text: 'Which ScrollHub proxy server opens websites on the Browse page. Auto uses the main server and switches to the backup if it’s blocked or slow.' }));
     var pSel = el('select', { 'aria-label': 'Browse server' });
-    [['auto', 'Auto (recommended)'], ['petezah', 'ScrollHub main server only'], ['scrollhub', 'ScrollHub backup server only']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (S.proxy === o[0]) op.selected = true; pSel.appendChild(op); });
+    [['auto', 'Auto (recommended)'], ['scrollhub', 'ScrollHub main server only'], ['petezah', 'ScrollHub backup server only']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (S.proxy === o[0]) op.selected = true; pSel.appendChild(op); });
     pSel.addEventListener('change', function () { set('proxy', pSel.value); });
     prx.appendChild(pSel); box.appendChild(prx);
 
