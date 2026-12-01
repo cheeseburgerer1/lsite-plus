@@ -194,14 +194,3 @@ section { scroll-margin-top: 84px; }
 .browse input::placeholder { color: var(--muted); font-weight: 500; }
 .browse button { flex: none; height: 42px; padding: 0 22px; border: 0; border-radius: 999px; background: linear-gradient(180deg, var(--coral), var(--coral-deep)); color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
 .browse button:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(255, 45, 63, .4); }
-
-/* small shout-out for ScrollHub, in its own blue so it reads as a different site */
-.promo { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 12px 14px 12px 12px; border-radius: var(--radius); text-decoration: none; background: linear-gradient(100deg, rgba(37, 99, 235, .22), rgba(37, 99, 235, .06) 60%, transparent), var(--card); border: 1px solid rgba(96, 165, 250, .3); transition: border-color .25s var(--ease), transform .25s var(--ease), box-shadow .25s var(--ease); }
-.promo:hover, .promo:focus-visible { border-color: #60a5fa; transform: translateY(-2px); box-shadow: 0 12px 30px rgba(37, 99, 235, .25); }
-.promo img { flex: none; width: 52px; height: 52px; filter: drop-shadow(0 4px 10px rgba(37, 99, 235, .5)); transition: transform .4s var(--ease); }
-.promo:hover img { transform: rotate(-8deg) scale(1.06); }
-.promo-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.promo-copy b { font-size: 16px; font-weight: 850; color: #dbeafe; letter-spacing: -.01em; }
-.promo-copy span { font-size: 14px; color: var(--muted); }
-.promo-go { flex: none; padding: 9px 18px; border-radius: 999px; background: #2563eb; color: #fff; font-weight: 800; font-size: 14px; }
-@media (max-width: 520px) { .promo-go { display: none; } .promo img { width: 44px; height: 44px; } }
