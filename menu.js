@@ -166,3 +166,15 @@ try {
 } catch {
   // Keep the tip hidden when the browser can't remember it was shown.
 }
+
+// "Other links" on the home page comes from links.js, so Leo only edits one list
+document.addEventListener('DOMContentLoaded', function () {
+  var ul = document.querySelector('.mirror-list'), list = window.LSITE_LINKS;
+  if (!ul || !list || !list.length) return;
+  ul.textContent = '';
+  list.filter(function (l) { return l && l.url && l.home !== false; }).forEach(function (l) {
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = l.url; a.textContent = l.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    li.appendChild(a); ul.appendChild(li);
+  });
+});

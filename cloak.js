@@ -35,14 +35,14 @@
     var d = DISGUISES[S.disguise] || DISGUISES.none, l = iconLink();
     if (d.title) { document.title = d.title; l.type = 'image/svg+xml'; l.href = d.icon; }
     else { document.title = realTitle; if (realIcon) l.href = realIcon; else l.removeAttribute('href'); }
-    if (inBlank) { try { var td = window.top.document, tl = iconLink(td); td.title = d.title || realTitle; tl.href = d.icon || new URL('images/logo.svg', siteRoot()).href; } catch (e) {} }
+    if (inBlank) { try { var bd = d.title ? d : DISGUISES.docs, td = window.top.document, tl = iconLink(td); td.title = bd.title; tl.href = bd.icon; } catch (e) {} } // a hidden tab always wears a disguise
     document.documentElement.classList.toggle('no-motion', !S.motion);
   }
   new MutationObserver(function () {
     var d = DISGUISES[S.disguise] || DISGUISES.none;
     if (d.title && document.title !== d.title) { realTitle = document.title; document.title = d.title; }
     else if (!d.title) realTitle = document.title;
-    if (inBlank) { try { window.top.document.title = d.title || realTitle; } catch (e) {} }
+    if (inBlank) { try { window.top.document.title = (d.title ? d : DISGUISES.docs).title; } catch (e) {} }
   }).observe(document.querySelector('title') || document.head, { childList: true, characterData: true, subtree: true });
 
   // ---------- Hide tab: about:blank ----------
@@ -81,6 +81,27 @@
   }
   addEventListener('keydown', onKey, true);
   window.lsiteWatchFrame = function (frame) { try { frame.contentWindow.addEventListener('keydown', onKey, true); } catch (e) {} };
+
+  // ---------- install as an app ----------
+  var installEvt = null;
+  var installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
+  addEventListener('appinstalled', function () { installed = true; installEvt = null; note('lsite plus is installed. Look for its icon on your home screen or app list.'); });
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    addEventListener('load', function () { try { navigator.serviceWorker.register(new URL('sw.js', siteRoot()).href, { scope: siteRoot() }).catch(function () {}); } catch (e) {} });
+  }
+  function installHelp() {
+    var ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'On iPhone or iPad: tap the Share button, then “Add to Home Screen”.';
+    if (/CrOS/.test(ua)) return 'On a Chromebook: open the ⋮ menu, then “Cast, save, and share” → “Install page as app”.';
+    if (/Android/.test(ua)) return 'On Android: open the ⋮ menu, then “Add to Home screen” or “Install app”.';
+    return 'In Chrome or Edge: click the install icon at the right end of the address bar, or open the ⋮ menu → “Cast, save, and share” → “Install page as app”.';
+  }
+  function install() {
+    if (installed) { note('lsite plus is already installed.'); return; }
+    if (installEvt) { installEvt.prompt(); installEvt.userChoice.then(function () { installEvt = null; }); return; }
+    note(installHelp());
+  }
 
   // ---------- small notes ----------
   function note(text) {
@@ -173,6 +194,19 @@
     urlIn.addEventListener('change', function () { var v = urlIn.value.trim(); if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v; if (v) set('panicUrl', v); });
     pan.appendChild(el('div', { class: 'two' }, [keySel, siteSel])); pan.appendChild(urlIn); box.appendChild(pan);
 
+    // Install
+    var ins = el('div', { class: 'sec' });
+    ins.appendChild(el('h3', { text: 'Install as an app' }));
+    ins.appendChild(el('p', { text: installed ? 'lsite plus is installed on this device.' : 'Puts lsite plus on your home screen or app list with its own icon, and it opens in its own window.' }));
+    if (installed) ins.appendChild(el('span', { class: 'done', text: 'Installed' }));
+    else if (inBlank) ins.appendChild(el('p', { text: 'Open lsite plus in a normal tab to install it.' }));
+    else {
+      var ib = el('button', { type: 'button', class: 'big', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Install lsite plus' });
+      ib.addEventListener('click', install); ins.appendChild(ib);
+      if (!installEvt) ins.appendChild(el('p', { text: installHelp(), style: 'margin:10px 0 0' }));
+    }
+    box.appendChild(ins);
+
     // Proxy server
     var prx = el('div', { class: 'sec' });
     prx.appendChild(el('h3', { text: 'Browse server' }));
@@ -199,7 +233,7 @@
     document.addEventListener('keydown', esc, true);
     document.body.appendChild(wrap); requestAnimationFrame(function () { wrap.classList.add('in'); x.focus(); });
   }
-  window.lsiteSettings = { get: function () { return Object.assign({}, S); }, open: openSettings };
+  window.lsiteSettings = { get: function () { return Object.assign({}, S); }, open: openSettings, install: install };
 
   function addButtons() {
     var nav = document.querySelector('.site-nav');
