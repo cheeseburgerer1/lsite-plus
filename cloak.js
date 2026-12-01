@@ -46,7 +46,11 @@
   function onKey(e) {
     if (e.key !== 'Escape') return;
     var t = Date.now();
-    if (t - lastEsc < 600) { try { window.top.location.replace(PANIC_URL); } catch (er) { location.replace(PANIC_URL); } }
+    if (t - lastEsc < 600) {
+      try { if (window.Game && Game.WriteSave) Game.WriteSave(); } catch (er) {} // Cookie Clicker: save your cookies first
+      try { window.onbeforeunload = null; if (window.top !== window) window.top.onbeforeunload = null; } catch (er) {} // no "leave this page?" box
+      try { window.top.location.replace(PANIC_URL); } catch (er) { location.replace(PANIC_URL); }
+    }
     lastEsc = t;
   }
   addEventListener('keydown', onKey, true);

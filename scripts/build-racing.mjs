@@ -29,7 +29,8 @@ function buildRacing() {
     const html = readFileSync(index, 'utf8');
     const previousBackLink = 'id="lsite-back" href="https://lsite-plus.onrender.com/#games"';
     if (!html.includes(previousBackLink)) throw new Error('The PolyTrack back link changed.');
-    writeFileSync(index, html.replace(previousBackLink, 'id="lsite-back" href="../#games"'));
+    // ../cloak.js: Hide tab + Esc Esc panic key work in PolyTrack too
+    writeFileSync(index, html.replace(previousBackLink, 'id="lsite-back" href="../#games"').replace(/<\/body>/i, '<script src="../cloak.js"></script></body>'));
 
     // Practice history uses the stored-data normalizer without collecting control events.
     const controls = readFileSync(join(source, 'tools', 'control-usage.mjs'), 'utf8');
