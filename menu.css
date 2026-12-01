@@ -185,3 +185,12 @@ section { scroll-margin-top: 84px; }
 .cloak-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .cloak-btn:hover { color: var(--text); border-color: #45454b; }
 .cloak-btn[aria-pressed="true"] { color: #fff; background: var(--coral); border-color: var(--coral); }
+
+/* proxy bar on the home page */
+.browse { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding: 6px 6px 6px 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); transition: border-color .25s var(--ease), box-shadow .25s var(--ease); }
+.browse:focus-within { border-color: var(--coral); box-shadow: 0 0 0 4px rgba(255, 45, 63, .15), 0 12px 30px rgba(255, 45, 63, .12); }
+.browse-globe { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--coral); stroke-width: 2; }
+.browse input { flex: 1; min-width: 0; height: 42px; border: 0; background: transparent; outline: none; font-size: 15px; font-weight: 600; }
+.browse input::placeholder { color: var(--muted); font-weight: 500; }
+.browse button { flex: none; height: 42px; padding: 0 22px; border: 0; border-radius: 999px; background: linear-gradient(180deg, var(--coral), var(--coral-deep)); color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.browse button:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(255, 45, 63, .4); }

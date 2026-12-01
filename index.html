@@ -20,6 +20,7 @@
         <span>lsite <em>plus</em></span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
+        <a href="proxy.html">Browse</a>
         <a href="#games">Games</a>
         <a href="#other-links">Other links</a>
         <div class="about-nav">
@@ -32,6 +33,13 @@
   </header>
 
   <main class="container">
+    <form class="browse" action="proxy.html" method="get" role="search" aria-label="Open a website through the proxy">
+      <svg class="browse-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+      <label class="visually-hidden" for="browse-input">Website or search</label>
+      <input id="browse-input" name="u" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type a website or search, and it opens through the proxy">
+      <button type="submit">Go</button>
+    </form>
+
     <section id="featured" class="featured" aria-labelledby="featured-title">
       <h1 id="featured-title" class="visually-hidden">Featured games</h1>
       <div class="carousel" id="featured-carousel">
