@@ -26,6 +26,11 @@ window.LSITE_GAMES = [
   { id: 'ragdoll-archers', title: 'Ragdoll Archers', genre: 'Action', art: 'ragdollarchers', src: CDN + 'clragdollarchers.html', description: 'Floppy archery duels. Aim, pull back and knock your rival over.' },
   { id: 'ragdoll-hit', title: 'Ragdoll Hit', genre: 'Action', art: 'ragdollhit', frame: 'https://petezahgames.com/storage/ag/originals/ragdoll-hit/index.html', description: 'Wobbly ragdoll fights. Land the hits before you fall over.' },
   { id: 'paper-io', title: 'Paper.io', genre: 'Arcade', art: 'paperio', src: CDN + 'clpaperio.html', description: 'Claim land by drawing loops. Don’t let anyone cut your tail.' },
+  { id: 'stickman-duel', title: 'Stickman Duel', genre: 'Stickman', art: 'stickmanduel', src: CDN + 'clstickmanduel.html', description: 'Floppy stickman fights with guns and swords, for one or two players.' },
+  { id: 'stick-war-2', title: 'Stick War 2', genre: 'Stickman', art: 'stickwar2', src: CDN + 'clstickwar2.html', description: 'Build a stick army, mine gold and conquer every nation.' },
+  { id: 'henry-stickmin-escaping-the-prison', title: 'Henry Stickmin: Escaping the Prison', genre: 'Stickman', art: 'stickminescapingprison', src: CDN + 'clstickminescapingprison.html', description: 'Pick how Henry breaks out. Every choice ends in a different (usually funny) way.' },
+  { id: 'henry-stickmin-stealing-the-diamond', title: 'Henry Stickmin: Stealing the Diamond', genre: 'Stickman', art: 'stickmanstealingdiamond', src: CDN + 'clstickmanstealingdiamond.html', description: 'Plan the heist of a giant diamond, one ridiculous choice at a time.' },
+  { id: 'stick-archers-battle', title: 'Stick Archers Battle', genre: 'Stickman', art: 'stickarchersbattle', src: CDN + 'clstickarchersbattle.html', description: 'Stickman archery duels. Aim, shoot and survive.' },
 ];
 
 // The big slides at the top of the home page.
