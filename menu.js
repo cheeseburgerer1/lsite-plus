@@ -146,10 +146,12 @@ function applyFilter() {
     c.hidden = !ok; if (ok) shown++;
   });
   suggest.hidden = !!q;
+  let i = 0;
+  [...cards, suggest].forEach((c) => { if (c.hidden) return; c.classList.remove('in'); void c.offsetWidth; c.style.setProperty('--i', Math.min(i++, 14)); c.classList.add('in'); });
   empty.hidden = shown > 0;
   count.textContent = shown === games.length ? `${games.length} games` : `${shown} of ${games.length}`;
 }
-search.addEventListener('input', applyFilter);
+let typing; search.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(applyFilter, 120); });
 applyFilter();
 
 // ---------- first visit: point at the About page once ----------
