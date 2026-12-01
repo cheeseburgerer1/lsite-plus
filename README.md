@@ -23,8 +23,9 @@ Most games load from a free CDN (jsDelivr), so they don't use your Render at all
 
 ### Browse (the proxy)
 - Type a website or a search into the bar on the home page. A loader runs through three steps, "Routing ScrollHub's proxy", "ScrollHub proxy grabbed" and "Launching", and then the site opens right inside lsite plus.
+- **It's a full proxy.** It uses [Scramjet](https://github.com/MercuryWorkshop/scramjet), the open-source proxy behind Holy Unblocker, with [libcurl-transport](https://github.com/MercuryWorkshop/libcurl-transport). It runs in the visitor's own browser (`sw.js`) and sends the pages through ScrollHub's server, so it **never uses your Render**. Big sites like YouTube and Google work.
 - **It has a backup.** If the main server is blocked at school or doesn't answer, it switches to the backup server by itself. The server button in the top bar switches by hand.
-- None of it runs on your Render.
+- If ScrollHub's server ever moves, change the address on the `var WISP =` line in `proxy.html`.
 
 ### Hide tab and Settings
 - **Hide tab** opens lsite plus inside an `about:blank` tab, so it doesn't show in the address bar or history. The old tab turns into Google Classroom.
@@ -58,7 +59,7 @@ lsite plus can be installed like an app, with its own icon and window. The butto
 |---|---|
 | `index.html`, `menu.css`, `menu.js` | Home page |
 | `play.html` | The game player |
-| `proxy.html` | Browse (the proxy) |
+| `proxy.html`, `sw.js`, `scram/`, `baremux/`, `libcurl/` | Browse (the proxy): Scramjet and its helpers, unchanged from MercuryWorkshop |
 | `links.html`, `links.js` | Link checker |
 | `cloak.js` | Hide tab, Settings and the panic key, on every page |
 | `popups.js`, `popup.js` | Pop-up messages |
