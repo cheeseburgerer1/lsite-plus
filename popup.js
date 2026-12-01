@@ -1,5 +1,6 @@
 // Shows the messages from popups.js: one at a time, sliding down from the top.
 (function () {
+  try { if (JSON.parse(localStorage.getItem('lsite-plus:settings') || '{}').popups === false) return; } catch (e) {} // turned off in Settings
   var list = window.LSITE_POPUPS || [];
   var path = location.pathname.split('/').pop() || 'index.html';
   var page = path === 'index.html' || path === '' ? 'home' : path.replace('.html', '');
