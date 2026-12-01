@@ -3,16 +3,19 @@ const playableGames = [
     title: 'Cookie Clicker',
     description: 'Click to bake cookies, then spend them on upgrades that bake even more.',
     url: 'js/',
+    artwork: 'cookie-clicker',
   },
   {
     title: 'PolyTrack Ranked',
     description: 'Race against the clock on winding tracks.',
     url: 'racing/',
+    artwork: 'polytrack',
   },
   {
     title: 'Wordle+',
     description: 'Guess the word in six tries. Play daily, hourly, or unlimited puzzles.',
     url: 'wordle/',
+    artwork: 'wordle',
   },
 ];
 const games = Array.from({ length: 18 }, (_, index) => ({
@@ -49,10 +52,25 @@ function createGameControl(game) {
   return control;
 }
 
+function addPreviewImage(preview, artwork) {
+  if (!artwork) return;
+
+  const image = document.createElement('img');
+  image.className = 'preview-image';
+  image.alt = '';
+  image.decoding = 'async';
+  image.addEventListener('load', () => {
+    preview.dataset.artwork = artwork;
+  }, { once: true });
+  image.src = `images/arcade/${artwork}.png`;
+  preview.append(image);
+}
+
 function createCard(game) {
   const card = createGameControl(game);
   card.className = 'game-card';
   card.append(cardTemplate.content.cloneNode(true));
+  addPreviewImage(card.querySelector('.preview'), game.artwork);
   card.querySelector('.card-title').textContent = game.title;
   if (game.action) card.querySelector('.card-action').textContent = game.action;
   const description = card.querySelector('.card-description');
@@ -67,6 +85,7 @@ const slides = featuredGames.map((game, index) => {
   slide.setAttribute('aria-label', `${index + 1} of ${featuredGames.length}`);
   slide.querySelector('.featured-title').textContent = game.title;
   slide.querySelector('.featured-description').textContent = game.description;
+  addPreviewImage(slide.querySelector('.featured-preview'), game.artwork);
 
   const play = createGameControl(game);
   play.className = 'featured-play';
@@ -96,6 +115,7 @@ const suggestionsCard = createCard({
   url: document.querySelector('#suggestions-link').href,
   external: true,
   action: 'Open form',
+  artwork: 'suggestions',
   slot: 'suggestions',
 });
 
