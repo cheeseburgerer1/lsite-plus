@@ -74,6 +74,7 @@
       if (game.url) { location.replace(game.url); return; }
       if (game.frame) { // a page hosted somewhere else: just show it
         document.title = game.title + ' | lsite plus'; $('title').textContent = game.title;
+        frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups'); // the game can't take over the whole tab
         frame.onload = function () { wait.hidden = true; }; frame.src = game.frame;
         $('wait-title').textContent = game.title; $('cover').src = $('bg').src = 'images/games/' + game.art + '.webp';
         $('reload').onclick = function () { frame.src = game.frame; };
