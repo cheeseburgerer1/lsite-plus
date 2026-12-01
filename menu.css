@@ -319,16 +319,21 @@ section { scroll-margin-top: 22px; }
 [data-artwork="cookie-clicker"] { background: linear-gradient(100deg, #14445e, #376989 48%, #244e6d); }
 [data-artwork="polytrack"] { background: #5f7084; }
 .preview[data-artwork="polytrack"] > .preview-image { object-fit: cover; }
-:is([data-artwork="wordle"], [data-artwork="suggestions"]) { background: #f4f4f4; }
-:is([data-artwork="wordle"], [data-artwork="suggestions"]) > .preview-image {
+:is([data-artwork="wordle-logo"], [data-artwork="suggestions-logo"]) { background: #f4f4f4; }
+:is([data-artwork="wordle-logo"], [data-artwork="suggestions-logo"]) > .preview-image {
   inset: 50% auto auto 50%;
   width: 94%;
   height: auto;
   transform: translate(-50%, -50%);
 }
 
-[data-artwork="wordle"] > .preview-image { clip-path: inset(7% 1.1% 10% 1.1%); }
-[data-artwork="suggestions"] > .preview-image { clip-path: inset(15% 7% 4% 7%); }
+[data-artwork="wordle-logo"] > .preview-image {
+  width: 91%;
+  clip-path: inset(2% 0 3%);
+  mask-image: repeating-linear-gradient(90deg, transparent 0 .65%, #000 .65% 15.72%, transparent 15.72% 16.66%);
+}
+
+[data-artwork="suggestions-logo"] > .preview-image { width: 80%; }
 
 .carousel-controls {
   position: absolute;

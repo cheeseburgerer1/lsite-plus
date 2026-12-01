@@ -15,7 +15,7 @@ const playableGames = [
     title: 'Wordle+',
     description: 'Guess the word in six tries. Play daily, hourly, or unlimited puzzles.',
     url: 'wordle/',
-    artwork: 'wordle',
+    artwork: 'wordle-logo',
   },
 ];
 const games = Array.from({ length: 18 }, (_, index) => ({
@@ -115,7 +115,7 @@ const suggestionsCard = createCard({
   url: document.querySelector('#suggestions-link').href,
   external: true,
   action: 'Open form',
-  artwork: 'suggestions',
+  artwork: 'suggestions-logo',
   slot: 'suggestions',
 });
 
