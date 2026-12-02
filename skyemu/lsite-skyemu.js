@@ -1,5 +1,6 @@
 (() => {
-  const canvas = document.querySelector('#canvas');
+  const stage = document.querySelector('#container');
+  const canvas = stage.querySelector('#canvas');
   const status = document.querySelector('#status');
   const loadError = 'SkyEmu couldn’t start. Reload the page to try again.';
 
@@ -19,6 +20,19 @@
     event.preventDefault();
     showStatus('SkyEmu lost its graphics connection. Reload the page to reopen it.');
   });
+
+  // SkyEmu positions these controls relative to its canvas, below the Lsite header.
+  const inputs = new MutationObserver((changes) => {
+    for (const change of changes) {
+      for (const node of change.addedNodes) {
+        if (node instanceof HTMLInputElement) {
+          if (node.type === 'file') node.setAttribute('aria-label', 'Choose a file for SkyEmu');
+          stage.append(node);
+        }
+      }
+    }
+  });
+  inputs.observe(document.body, { childList: true });
 
   const runtime = document.createElement('script');
   runtime.src = './SkyEmu.js';
