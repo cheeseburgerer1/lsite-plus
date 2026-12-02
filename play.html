@@ -85,6 +85,14 @@
       $('title').textContent = game.title; $('wait-title').textContent = game.title;
       $('cover').src = $('bg').src = 'images/games/' + game.art + '.webp';
 
+      if (game.unavailable) {
+        $('retry').remove();
+        $('reload').disabled = true;
+        $('full').disabled = true;
+        fail(game.unavailable);
+        return;
+      }
+
       var RUFFLE = 'https://unpkg.com/@ruffle-rs/ruffle@0.8.0/ruffle.js';
       var activeDownload;
       var startupTimer;
