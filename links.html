@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See which lsite plus links work right now.">
+  <meta name="theme-color" content="#0a0a0b">
+  <title>Link checker | lsite plus</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="images/app/apple-touch-icon.png">
+  <link rel="stylesheet" href="menu.css">
+  <style>
+    .lc { padding-block: clamp(28px, 5vw, 56px) 72px; }
+    .lc-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+    .lc-head h1 { margin: 0 0 6px; font-size: clamp(32px, 5vw, 48px); font-weight: 900; letter-spacing: -.04em; }
+    .lc-head p { margin: 0; color: var(--muted); max-width: 52ch; line-height: 1.5; }
+    .again { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border: 0; border-radius: 999px; background: linear-gradient(180deg, #ff2d3f, #c8101f); color: #fff; font: 800 15px Roboto, system-ui, sans-serif; cursor: pointer; box-shadow: 0 10px 26px rgba(255, 45, 63, .28); }
+    .again svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .again:disabled { opacity: .55; cursor: default; }
+    .again:disabled svg { animation: lc-spin .9s linear infinite; }
+
+    /* the cloud that grabs the links */
+    .sky { position: relative; height: 300px; display: grid; place-items: center; margin-bottom: 8px; transition: height .7s var(--ease), margin .7s var(--ease); }
+    .sky.small { height: 96px; }
+    .cloud { position: relative; width: 230px; transition: transform .7s var(--ease); filter: drop-shadow(0 0 28px rgba(255, 45, 63, .35)); }
+    .sky.small .cloud { transform: scale(.45); }
+    .cloud svg { display: block; width: 100%; height: auto; animation: lc-float 3.2s ease-in-out infinite; }
+    .cloud .shine { stroke-dasharray: 60 400; animation: lc-trace 1.6s linear infinite; }
+    .sky.done .cloud svg, .sky.small .cloud svg { animation: none; }
+    .sky.done .cloud .shine { animation: none; stroke-dasharray: none; opacity: 0; transition: opacity .4s; }
+    .sky-label { position: absolute; top: 12px; left: 0; right: 0; text-align: center; color: var(--muted); font-weight: 700; font-size: 14px; transition: opacity .3s; }
+    .sky.small .sky-label { opacity: 0; }
+    .chip { position: absolute; left: 50%; top: 78%; padding: 5px 11px; border-radius: 999px; background: var(--card); border: 1px solid rgba(255, 45, 63, .5); color: var(--text); font: 700 13.5px Roboto, system-ui, sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.5); animation: lc-grab 1.5s cubic-bezier(.5, 0, .3, 1) forwards; }
+    .bolt { position: absolute; left: 50%; top: 58%; width: 2px; height: 0; background: linear-gradient(#ff8a94, transparent); transform-origin: top; opacity: 0; }
+    .sky.drop .bolt { animation: lc-bolt .5s var(--ease); }
+    @keyframes lc-float { 50% { transform: translateY(-7px); } }
+    @keyframes lc-trace { to { stroke-dashoffset: -460; } }
+    @keyframes lc-grab { 0% { transform: translate(calc(-50% + var(--x)), 30px) scale(1); opacity: 0; } 15% { opacity: 1; } 55% { transform: translate(calc(-50% + var(--x) * .6), -20px) scale(.95); opacity: 1; } 100% { transform: translate(-50%, -110px) scale(.2); opacity: 0; } }
+    @keyframes lc-bolt { 0% { height: 0; opacity: 1; } 100% { height: 90px; opacity: 0; } }
+    @keyframes lc-spin { to { transform: rotate(360deg); } }
+
+    .summary { display: flex; align-items: center; gap: 10px; min-height: 26px; margin: 0 0 14px; font-weight: 800; font-size: 16px; opacity: 0; transform: translateY(6px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+    .summary.in { opacity: 1; transform: none; }
+    .summary small { color: var(--muted); font-weight: 600; font-size: 13px; }
+
+    .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .row { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); opacity: 0; transform: translateY(-40px) scale(.94); filter: blur(6px); transition: opacity .55s var(--ease), transform .65s cubic-bezier(.2, 1.3, .3, 1), filter .5s var(--ease), border-color .4s var(--ease); }
+    .row.in { opacity: 1; transform: none; filter: none; }
+    .row::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 45, 63, .16) 50%, transparent 70%); transform: translateX(-100%); pointer-events: none; }
+    .row.checking::after { animation: lc-scan 1.2s ease-in-out infinite; }
+    @keyframes lc-scan { to { transform: translateX(100%); } }
+    .row.up { border-color: rgba(75, 211, 123, .45); }
+    .row.down { border-color: rgba(255, 45, 63, .5); }
+    .row.wake { border-color: rgba(255, 176, 46, .45); }
+    .av { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--card-hi); font-weight: 900; font-size: 19px; color: #fff; text-transform: uppercase; }
+    .row.up .av { background: linear-gradient(180deg, #ff3b4d, #b80d1c); }
+    .info { min-width: 0; display: grid; gap: 3px; }
+    .info b { font-size: 16px; font-weight: 800; }
+    .info b em { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--muted); font: 700 11.5px Roboto, system-ui, sans-serif; font-style: normal; vertical-align: 2px; }
+    .info span { color: var(--muted); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .right { display: flex; align-items: center; gap: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--card-hi); color: var(--muted); font-weight: 800; font-size: 13px; white-space: nowrap; }
+    .pill i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--coral); border-top-color: transparent; animation: lc-spin .7s linear infinite; }
+    .pill.pop { animation: lc-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+    @keyframes lc-pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+    .up .pill { background: rgba(75, 211, 123, .14); color: #4bd37b; }
+    .up .pill i, .down .pill i, .wake .pill i { border: 0; animation: none; }
+    .up .pill i { background: #4bd37b; box-shadow: 0 0 10px #4bd37b; }
+    .down .pill { background: rgba(255, 45, 63, .14); color: #ff6b78; }
+    .down .pill i { background: #ff2d3f; }
+    .wake .pill { background: rgba(255, 176, 46, .14); color: #ffb02e; }
+    .wake .pill i { background: #ffb02e; animation: lc-blink 1s ease-in-out infinite; }
+    @keyframes lc-blink { 50% { opacity: .25; } }
+    .act { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; text-decoration: none; }
+    .act:hover { border-color: var(--coral); }
+    .act svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .how { margin-top: 26px; color: var(--muted); font-size: 13.5px; line-height: 1.55; max-width: 70ch; }
+    @media (max-width: 600px) {
+      .row { grid-template-columns: auto 1fr; }
+      .right { grid-column: 1 / -1; justify-content: space-between; }
+      .right .pill { margin-right: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { .cloud svg, .chip, .row.checking::after { animation: none !important; } }
+  </style>
+  <script src="links.js" defer></script>
+  <script src="cloak.js" defer></script>
+  <script src="popups.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./#top" aria-label="lsite plus home">
+        <img class="brand-mark" src="images/logo.svg" alt="" width="34" height="34">
+        <span>lsite <em>plus</em></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="proxy.html">Browse</a>
+        <a href="./#games">Games</a>
+        <a href="./#other-links">Other links</a>
+        <a href="about.html">About</a>
+        <a href="links.html" aria-current="page">Link checker</a>
+        <a id="suggestions-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeeij5jm3IV7_J7npNqpRP9ToLvIPk3XPxI9neK7q5ja_9r1Q/viewform?usp=dialog.">Suggestions</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container lc">
+    <div class="lc-head">
+      <div>
+        <h1>Link checker</h1>
+        <p>Checks every lsite link from your computer, so you can see which ones work on your network right now.</p>
+      </div>
+      <button class="again" id="again" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Check again</button>
+    </div>
+
+    <div class="sky" id="sky" aria-hidden="true">
+      <div class="cloud">
+        <svg viewBox="0 0 230 140">
+          <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1216"/><stop offset="1" stop-color="#140a0c"/></linearGradient></defs>
+          <path id="cpath" d="M58 120h120a40 40 0 0 0 4-79.8A52 52 0 0 0 82 34a36 36 0 0 0-24 86z" fill="url(#cg)" stroke="#ff2d3f" stroke-opacity=".45" stroke-width="3"/>
+          <path class="shine" d="M58 120h120a40 40 0 0 0 4-79.8A52 52 0 0 0 82 34a36 36 0 0 0-24 86z" fill="none" stroke="#ff8a94" stroke-width="4" stroke-linecap="round"/>
+          <path d="M108 62l-10 24h14l-8 22 24-32h-15l9-14z" fill="#ff2d3f"/>
+        </svg>
+      </div>
+      <i class="bolt"></i>
+      <div class="sky-label" id="sky-label">Grabbing links…</div>
+    </div>
+
+    <p class="summary" id="summary" aria-live="polite"></p>
+    <ul class="list" id="list"></ul>
+
+    <p class="how">How it works: your browser tries to reach each link. <b>Working</b> means it answered. <b>Waking up</b> means the server was asleep and is starting, which can take up to a minute the first time. <b>Can’t reach</b> means it’s blocked on this network or down.</p>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () { // after links.js has loaded
+      var LINKS = (window.LSITE_LINKS || []).filter(function (l) { return l && l.url; });
+      var sky = document.getElementById('sky'), list = document.getElementById('list'), summary = document.getElementById('summary'), again = document.getElementById('again');
+      var COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>';
+      var OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+      function host(u) { try { return new URL(u).host; } catch (e) { return u; } }
+      function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('no-motion');
+
+      // Try to reach the link. 'up' with the time it took, or 'down'. Calls onSlow if it takes a while (asleep server).
+      function ping(url, onSlow) {
+        var t0 = performance.now(), slowT = setTimeout(onSlow, 5000);
+        var ctl = window.AbortController ? new AbortController() : null;
+        var stop = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
+        return fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctl && ctl.signal })
+          .then(function () { return { ok: true, ms: Math.round(performance.now() - t0) }; }, function () { return { ok: false }; })
+          .then(function (r) { clearTimeout(slowT); clearTimeout(stop); return r; });
+      }
+
+      function row(l, i) {
+        var li = document.createElement('li'); li.className = 'row checking';
+        var here = host(l.url) === location.host;
+        li.innerHTML = '<div class="av"></div><div class="info"><b></b><span></span></div><div class="right"><span class="pill"><i></i><span>Checking…</span></span><button class="act" type="button" aria-label="Copy link" title="Copy link">' + COPY + '</button><a class="act" target="_blank" rel="noopener" aria-label="Open" title="Open">' + OPEN + '</a></div>';
+        li.querySelector('.av').textContent = (l.name || host(l.url)).trim().charAt(0) || '?';
+        li.querySelector('.info b').textContent = l.name || host(l.url);
+        if (here) { var tag = document.createElement('em'); tag.textContent = 'You’re here'; li.querySelector('.info b').appendChild(tag); }
+        li.querySelector('.info span').textContent = (l.note ? l.note + ' · ' : '') + host(l.url);
+        li.querySelector('a.act').href = l.url;
+        li.querySelector('button.act').onclick = function () {
+          var b = this; function done() { b.title = 'Copied'; b.style.borderColor = '#4bd37b'; setTimeout(function () { b.style.borderColor = ''; b.title = 'Copy link'; }, 1200); }
+          if (navigator.clipboard) navigator.clipboard.writeText(l.url).then(done, function () {});
+        };
+        return li;
+      }
+      function setPill(li, cls, text) {
+        li.classList.remove('checking', 'up', 'down', 'wake'); if (cls) li.classList.add(cls);
+        var p = li.querySelector('.pill'); p.querySelector('span').textContent = text;
+        p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+      }
+
+      var running = false;
+      function check() {
+        if (running) return; running = true; again.disabled = true;
+        list.textContent = ''; summary.classList.remove('in'); summary.textContent = '';
+        sky.classList.remove('small', 'done', 'drop');
+        document.getElementById('sky-label').textContent = 'Grabbing links…';
+        // links fly up into the cloud
+        LINKS.forEach(function (l, i) {
+          setTimeout(function () {
+            var c = document.createElement('span'); c.className = 'chip'; c.textContent = host(l.url);
+            c.style.setProperty('--x', ((i % 2 ? 1 : -1) * (90 + (i * 53) % 120)) + 'px');
+            sky.appendChild(c); setTimeout(function () { c.remove(); }, 1600);
+          }, calm ? 0 : i * 260);
+        });
+        sleep(calm ? 200 : 1700 + LINKS.length * 260).then(function () {
+          sky.classList.add('small', 'drop');
+          var rows = LINKS.map(row), results = [];
+          // then they rain down one by one and get checked
+          var jobs = rows.map(function (li, i) {
+            return sleep(calm ? 0 : 250 + i * 220).then(function () {
+              list.appendChild(li); requestAnimationFrame(function () { requestAnimationFrame(function () { li.classList.add('in'); }); });
+              var minShow = sleep(calm ? 0 : 900); // keep the scan on screen long enough to see
+              return Promise.all([ping(LINKS[i].url, function () { setPill(li, 'wake', 'Waking up…'); }), minShow]).then(function (r) {
+                var res = r[0]; results[i] = res.ok;
+                if (res.ok) setPill(li, 'up', 'Working · ' + (res.ms < 1000 ? res.ms + 'ms' : (res.ms / 1000).toFixed(1) + 's'));
+                else setPill(li, 'down', 'Can’t reach');
+                var n = results.filter(Boolean).length, total = results.filter(function (x) { return x !== undefined; }).length;
+                summary.innerHTML = ''; summary.appendChild(document.createTextNode(n + ' of ' + LINKS.length + ' links working'));
+                if (total < LINKS.length) { var s = document.createElement('small'); s.textContent = 'still checking ' + (LINKS.length - total) + '…'; summary.appendChild(s); }
+                summary.classList.add('in');
+              });
+            });
+          });
+          return Promise.all(jobs);
+        }).then(function () {
+          sky.classList.add('done');
+          var t = document.createElement('small'); t.textContent = 'checked at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); summary.appendChild(t);
+          running = false; again.disabled = false;
+        });
+      }
+      again.onclick = check;
+      if (!LINKS.length) { summary.textContent = 'No links yet. Add some in links.js.'; summary.classList.add('in'); sky.classList.add('small', 'done'); }
+      else check();
+    });
+  </script>
+</body>
+</html>

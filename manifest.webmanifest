@@ -1,0 +1,18 @@
+{
+  "name": "lsite plus",
+  "short_name": "lsite plus",
+  "description": "Games and a web browser, all in one place.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
+  "icons": [
+    { "src": "images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "images/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Browse", "url": "proxy.html", "icons": [{ "src": "images/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Link checker", "url": "links.html", "icons": [{ "src": "images/app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0b">
+  <title>Play | lsite plus</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="images/app/apple-touch-icon.png">
+  <style>
+    @font-face { font-family: Roboto; src: url("Roboto-Variable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+    :root { color-scheme: dark; --bg: #0a0a0b; --card: #161618; --line: #2a2a2e; --text: #f5f5f6; --muted: #9a9aa2; --coral: #ff2d3f; --gold: #ff2d3f; font-family: Roboto, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #000; color: var(--text); overflow: hidden; }
+    body { display: flex; flex-direction: column; }
+    .bar { flex: none; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); background: var(--bg); border-bottom: 1px solid var(--line); }
+    .bar a, .bar button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: 700 14px Roboto, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+    .bar a:hover, .bar button:hover { border-color: var(--gold); }
+    .cloak-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .cloak-btn[aria-pressed="true"] { background: var(--coral) !important; border-color: var(--coral) !important; }
+    @media (max-width: 520px) { .cloak-btn span { display: none; } }
+    .bar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .bar img { width: 22px; height: 22px; }
+    .title { flex: 1; min-width: 0; font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stage { position: relative; flex: 1; min-height: 0; }
+    iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+    .wait { transition: opacity .35s ease; position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 16px; text-align: center; padding: 24px; background: var(--bg); overflow: hidden; isolation: isolate; }
+    .wait .bg { position: absolute; inset: -40px; z-index: -1; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(40px) saturate(1.2); opacity: .4; }
+    .wait .cover { width: min(320px, 70vw); aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, .6); }
+    .wait h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); font-weight: 900; letter-spacing: -.03em; }
+    .wait p { margin: 0; color: #d9d1d6; max-width: 46ch; line-height: 1.5; }
+    .spin { width: 34px; height: 34px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .15); border-top-color: var(--gold); animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .wait .btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .wait .btns a, .wait .btns button { padding: 12px 20px; border-radius: 999px; border: 0; background: var(--coral); color: #fff; font: 800 15px Roboto, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+    .wait .btns a.alt { background: var(--card); border: 1px solid var(--line); }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+  </style>
+  <script src="games.js"></script>
+  <script src="cloak.js" defer></script>
+  <script src="popups.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <div class="bar">
+    <a href="./#games" aria-label="Back to lsite plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><img src="images/logo.svg" alt=""></a>
+    <div class="title" id="title">Loading</div>
+    <div class="site-nav" style="display:contents"><span id="suggestions-link" hidden></span></div>
+    <button type="button" id="reload" aria-label="Restart the game" title="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
+    <button type="button" id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div class="stage" id="stage">
+    <iframe id="frame" title="Game" allow="autoplay; fullscreen; gamepad; clipboard-write" allowfullscreen></iframe>
+    <div class="wait" id="wait">
+      <img class="bg" id="bg" alt="">
+      <img class="cover" id="cover" alt="">
+      <h1 id="wait-title">Loading</h1>
+      <div class="spin" id="spin" aria-hidden="true"></div>
+      <p id="msg" aria-live="polite">Getting the game ready…</p>
+      <div class="btns" id="btns" hidden><button type="button" id="retry">Try again</button><a class="alt" href="./#games">Pick another game</a></div>
+    </div>
+  </div>
+  <script>
+    // Plays a game straight from jsDelivr: download its page, unwrap it if it's an old Google gadget
+    // file, and show it in the frame. Flash games run in Ruffle. Nothing goes through this site's server.
+    (function () {
+      var id = new URLSearchParams(location.search).get('g');
+      var game = (window.LSITE_GAMES || []).filter(function (g) { return g.id === id; })[0];
+      var frame = document.getElementById('frame'), wait = document.getElementById('wait'), msg = document.getElementById('msg');
+      function $(i) { return document.getElementById(i); }
+      if (!game) { $('title').textContent = 'Game not found'; $('wait-title').textContent = 'Game not found'; msg.textContent = 'That game isn’t on lsite plus.'; $('spin').hidden = true; $('btns').hidden = false; $('retry').hidden = true; return; }
+      if (game.url) { location.replace(game.url); return; }
+      if (game.frame) { // a page hosted somewhere else: just show it
+        document.title = game.title + ' | lsite plus'; $('title').textContent = game.title;
+        frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups'); // the game can't take over the whole tab
+        frame.onload = function () { wait.hidden = true; }; frame.src = game.frame;
+        $('wait-title').textContent = game.title; $('cover').src = $('bg').src = 'images/games/' + game.art + '.webp';
+        $('reload').onclick = function () { frame.src = game.frame; };
+        $('full').onclick = function () { var s = $('stage'), f = s.requestFullscreen || s.webkitRequestFullscreen; if (f) { var r = f.call(s); if (r && r.catch) r.catch(function () {}); } };
+        return;
+      }
+      document.title = game.title + ' | lsite plus';
+      $('title').textContent = game.title; $('wait-title').textContent = game.title;
+      $('cover').src = $('bg').src = 'images/games/' + game.art + '.webp';
+
+      var RUFFLE = 'https://unpkg.com/@ruffle-rs/ruffle@0.8.0/ruffle.js';
+      var lastUrl = null;
+      function fail(text) { $('spin').hidden = true; msg.textContent = text; $('btns').hidden = false; wait.hidden = false; }
+      function unwrap(text) {
+        var cdata = text.match(/<Content[^>]*type=["']html["'][^>]*>\s*<!\[CDATA\[([\s\S]*?)\]\]>/i) || text.match(/<!\[CDATA\[([\s\S]*?)\]\]>/i);
+        if (cdata) return cdata[1].trim();
+        var start = text.search(/<!DOCTYPE\s+html|<html[\s>]/i);
+        return start >= 0 ? text.slice(start) : text;
+      }
+      function flashPage(swf) {
+        return '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}ruffle-player{width:100%;height:100%;display:block}</style>' +
+          '<script src="' + RUFFLE + '"><\/script></head><body><script>window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={autoplay:"on",unmuteOverlay:"hidden",letterbox:"on"};' +
+          'addEventListener("load",function(){if(!RufflePlayer.newest){document.body.innerHTML="<p style=\\"color:#fff;font:16px sans-serif;padding:24px\\">The Flash player couldn’t load. Your network may block unpkg.com.</p>";return;}var p=RufflePlayer.newest().createPlayer();document.body.appendChild(p);p.load(' + JSON.stringify(swf) + ');});<\/script></body></html>';
+      }
+      // Battery saver (Settings): on iPads and phones unless it's turned off. Caps games at 60 frames a
+      // second (iPad Pro screens run at 120) and at 1.5x sharpness, which cuts how hard the iPad works.
+      function saverOn() {
+        var v = 'auto'; try { v = JSON.parse(localStorage.getItem('lsite-plus:settings') || '{}').saver || 'auto'; } catch (e) {}
+        var touch = /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || matchMedia('(hover: none) and (pointer: coarse)').matches;
+        return v === 'on' || (v !== 'off' && touch);
+      }
+      var SAVER = '<script>(function(){var R=window.requestAnimationFrame,C=window.cancelAnimationFrame;if(R){var n=0,m={},last=0;' +
+        'window.requestAnimationFrame=function(cb){var id=++n;function t(ts){var d=ts-last;if(d>0&&d<15){m[id]=R.call(window,t);return;}last=ts;delete m[id];cb(ts);}m[id]=R.call(window,t);return id;};' +
+        'window.cancelAnimationFrame=function(id){if(m[id]!==undefined){C.call(window,m[id]);delete m[id];}else C.call(window,id);};}' +
+        'try{var r=Math.min(window.devicePixelRatio||1,1.5);Object.defineProperty(window,"devicePixelRatio",{get:function(){return r;},configurable:true});}catch(e){}})();<\/script>';
+      // Many game files are old Google Sites widgets that still call Google's widget helpers (gadgets.…,
+      // google.csi.…). Outside Google Sites those don't exist, so give them stand-ins that do nothing;
+      // otherwise the game shows an error box. Unity's own error boxes go to the console instead of alert().
+      var GADGETS = '<script>(function(){function n(){var f=function(){return p;};var p=new Proxy(f,{get:function(t,k){if(k===Symbol.toPrimitive)return function(){return "";};if(k==="then")return undefined;return p;},apply:function(){return p;}});return p;}' +
+        'var stub=n();if(!window.gadgets)window.gadgets=stub;window.google=window.google||{};if(!window.google.csi)window.google.csi=stub;if(!window._IG_Prefs)window._IG_Prefs=stub;' +
+        'window.alert=function(m){try{console.warn("game message:",m);}catch(e){}};})();<\/script>';
+      function inject(html, code) {
+        var m = html.match(/<head[^>]*>/i) || html.match(/<html[^>]*>/i);
+        if (m) return html.slice(0, m.index + m[0].length) + code + html.slice(m.index + m[0].length);
+        var d = html.match(/^\s*<!doctype[^>]*>/i);
+        return d ? d[0] + code + html.slice(d[0].length) : code + html;
+      }
+      function addSaver(html) {
+        html = inject(html, GADGETS);
+        if (!saverOn()) return html;
+        return inject(html, SAVER);
+      }
+      function load() {
+        $('spin').hidden = false; $('btns').hidden = true; msg.textContent = 'Getting the game ready…'; wait.hidden = false;
+        var ctrl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+        fetch(game.src, { cache: 'force-cache', signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
+          clearTimeout(timer); if (!r.ok) throw new Error('status ' + r.status); return r.text();
+        }).then(function (text) {
+          var html = unwrap(text);
+          var swf = html.match(/(?:src|value)=['"]((?:https?:)?\/\/[^'"]+\.swf(?:\?[^'"]*)?)['"]/i);
+          if (swf) html = flashPage(swf[1].indexOf('//') === 0 ? 'https:' + swf[1] : swf[1]);
+          html = addSaver(html);
+          if (lastUrl) URL.revokeObjectURL(lastUrl);
+          lastUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+          frame.onload = function () { wait.hidden = true; if (window.lsiteWatchFrame) lsiteWatchFrame(frame); try { frame.focus(); } catch (e) {} };
+          frame.src = lastUrl;
+        }).catch(function () {
+          clearTimeout(timer);
+          fail('The game couldn’t be downloaded. Your network might block the site games come from (cdn.jsdelivr.net). Try again, or pick another game.');
+        });
+      }
+      $('retry').onclick = load;
+      $('reload').onclick = load;
+      $('full').onclick = function () { var s = $('stage'), f = s.requestFullscreen || s.webkitRequestFullscreen; if (f) { var r = f.call(s); if (r && r.catch) r.catch(function () {}); } };
+      load();
+    })();
+  </script>
+</body>
+</html>

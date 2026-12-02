@@ -4,31 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="About lsite plus.">
-  <meta name="theme-color" content="#25252b">
+  <meta name="theme-color" content="#0a0a0b">
   <title>About | lsite plus</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="images/app/apple-touch-icon.png">
   <link rel="stylesheet" href="menu.css">
+  <script src="cloak.js" defer></script>
+  <script src="popups.js" defer></script>
+  <script src="popup.js" defer></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="./#top" aria-label="lsite plus home">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <img class="brand-mark" src="images/logo.svg" alt="" width="34" height="34">
         <span>lsite <em>plus</em></span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="./#top">Home</a>
-        <a href="./#featured">Featured</a>
-        <a href="./#games">All Games</a>
-        <a href="./#other-links">Other Links</a>
+        <a href="proxy.html">Browse</a>
+        <a href="./#games">Games</a>
+        <a href="./#other-links">Other links</a>
         <a href="about.html" aria-current="page">About</a>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSeeij5jm3IV7_J7npNqpRP9ToLvIPk3XPxI9neK7q5ja_9r1Q/viewform?usp=dialog.">Suggestions</a>
+        <a href="links.html">Link checker</a>
+        <a id="suggestions-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeeij5jm3IV7_J7npNqpRP9ToLvIPk3XPxI9neK7q5ja_9r1Q/viewform?usp=dialog.">Suggestions</a>
       </nav>
     </div>
   </header>
 
   <main class="container about-page">
     <h1>Welcome to <span>lsite plus</span></h1>
-    <p>Welcome to lsite-plus, a website with a variety of games. We believe in a more simplistic site layout so that users can easily access fun. Go try it out by clicking the All Games or Featured tab at the top. But remember, play responsibly, whenever you have no work to do and your teacher is ok with it. Lsite and it's creator are not responsible if you get in trouble for playing it in class.</p>
+    <p>lsite plus is a website with a variety of games. We believe in a simple layout so you can get straight to the fun: pick something from the games list on the home page and press Play.</p>
+    <p class="note">Play responsibly: when your work is done and your teacher is okay with it. Lsite and its creator aren’t responsible if you get in trouble for playing in class.</p>
+    <a class="back" href="./#games">Browse the games</a>
   </main>
 </body>
 </html>

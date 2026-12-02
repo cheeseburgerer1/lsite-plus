@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0b">
+  <title>Browse | lsite plus</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="images/app/apple-touch-icon.png">
+  <style>
+    @font-face { font-family: Roboto; src: url("Roboto-Variable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+    :root { color-scheme: dark; --bg: #0a0a0b; --card: #161618; --line: #2a2a2e; --text: #f5f5f6; --muted: #9a9aa2; --coral: #ff2d3f; --gold: #ff2d3f; --ease: cubic-bezier(.2, .8, .2, 1); font-family: Roboto, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #000; color: var(--text); overflow: hidden; }
+    body { display: flex; flex-direction: column; }
+    .bar { flex: none; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); background: var(--bg); border-bottom: 1px solid var(--line); }
+    .bar a, .bar button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: 700 14px Roboto, system-ui, sans-serif; text-decoration: none; cursor: pointer; flex: none; }
+    .bar a:hover, .bar button:hover { border-color: var(--coral); }
+    .bar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .bar img { width: 22px; height: 22px; }
+    .addr { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+    .addr:focus-within { border-color: var(--coral); }
+    .addr svg { flex: none; width: 16px; height: 16px; color: #4bd37b; }
+    .addr input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; color: var(--text); font: 600 14px Roboto, system-ui, sans-serif; }
+    .cloak-btn svg { width: 18px; height: 18px; }
+    .cloak-btn[aria-pressed="true"] { background: var(--coral) !important; border-color: var(--coral) !important; }
+    @media (max-width: 560px) { .cloak-btn span { display: none; } }
+    .stage { position: relative; flex: 1; min-height: 0; background: #fff; }
+    iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+    /* the launch sequence */
+    .boot { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: radial-gradient(ellipse 60% 50% at 50% 45%, rgba(255, 45, 63, .18), transparent 70%), var(--bg); overflow: hidden; transition: opacity .5s var(--ease), transform .6s var(--ease); }
+    .boot[hidden] { display: none; }
+    .boot.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    .boot::before { content: ""; position: absolute; inset: -50%; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 48px), repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 48px); transform: perspective(600px) rotateX(55deg) translateY(-10%); animation: grid 3s linear infinite; }
+    @keyframes grid { to { background-position: 0 48px, 0 48px; } }
+    .core { position: relative; display: grid; justify-items: center; gap: 22px; width: min(440px, calc(100% - 40px)); }
+    .orb { position: relative; width: 132px; height: 132px; }
+    .orb i { position: absolute; inset: 0; border-radius: 50%; border: 3px solid transparent; }
+    .orb i:nth-child(1) { border-top-color: var(--coral); border-right-color: var(--coral); animation: spin 1.1s linear infinite; }
+    .orb i:nth-child(2) { inset: 16px; border-bottom-color: #ff7b86; border-left-color: #ff7b86; animation: spin 1.6s linear infinite reverse; }
+    .orb i:nth-child(3) { inset: 32px; border-top-color: rgba(255, 255, 255, .7); animation: spin .8s linear infinite; }
+    .orb img { position: absolute; inset: 44px; width: 44px; height: 44px; filter: drop-shadow(0 0 18px rgba(255, 45, 63, .7)); animation: pulse 1.4s ease-in-out infinite; }
+    .orb .burst { position: absolute; inset: -30px; border-radius: 50%; border: 2px solid var(--coral); opacity: 0; }
+    .boot.go .orb .burst { animation: burst .7s var(--ease) forwards; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 50% { transform: scale(1.08); } }
+    @keyframes burst { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(1.6); } }
+    .target { max-width: 100%; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); color: var(--muted); font: 600 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .steps { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 10px; }
+    .steps li { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; background: rgba(22, 22, 24, .85); border: 1px solid var(--line); font: 700 15px Roboto, system-ui, sans-serif; color: var(--muted); opacity: .35; transform: translateY(6px); transition: opacity .35s var(--ease), transform .35s var(--ease), border-color .35s var(--ease), color .35s var(--ease); }
+    .steps li .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #45454b; display: grid; place-items: center; }
+    .steps li.on { opacity: 1; transform: none; color: var(--text); border-color: rgba(255, 45, 63, .55); }
+    .steps li.on .dot { border-color: var(--coral); border-top-color: transparent; animation: spin .7s linear infinite; }
+    .steps li.done { opacity: 1; transform: none; color: var(--text); }
+    .steps li.done .dot { border-color: #4bd37b; background: #4bd37b; animation: none; }
+    .steps li.done .dot::after { content: ""; width: 8px; height: 4px; border-left: 2.5px solid #0a0a0b; border-bottom: 2.5px solid #0a0a0b; transform: rotate(-45deg) translate(1px, -1px); }
+    .steps li .tx { display: grid; gap: 3px; }
+    .steps li em { font: 500 12.5px Roboto, system-ui, sans-serif; font-style: normal; color: var(--muted); }
+    .steps li small { margin-left: auto; font: 600 12px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+    .meter { width: 100%; height: 6px; border-radius: 3px; background: #1f1f22; overflow: hidden; }
+    .meter b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c8101f, var(--coral), #ff8a94); box-shadow: 0 0 14px rgba(255, 45, 63, .7); transition: width 1.4s var(--ease); }
+    .slow { color: var(--muted); font-size: 13px; text-align: center; min-height: 1em; display: grid; justify-items: center; gap: 10px; }
+    .slow button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--coral); background: rgba(255, 45, 63, .12); color: var(--text); font: 700 13px Roboto, system-ui, sans-serif; cursor: pointer; }
+    .srv { gap: 7px !important; color: var(--muted) !important; font-size: 13px !important; }
+    .srv i { width: 8px; height: 8px; border-radius: 50%; background: #4bd37b; box-shadow: 0 0 8px #4bd37b; }
+    .srv.backup i { background: #ffb02e; box-shadow: 0 0 8px #ffb02e; }
+    @media (max-width: 560px) { .srv b { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .boot::before, .orb i, .orb img { animation: none; } }
+  </style>
+  <script src="scram/scramjet.all.js"></script>
+  <script src="baremux/index.js"></script>
+  <script src="cloak.js" defer></script>
+  <script src="popups.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <div class="bar">
+    <a href="./" aria-label="Back to lsite plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><img src="images/logo.svg" alt=""></a>
+    <form class="addr" id="addr" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <label class="visually-hidden" for="where" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Website or search</label>
+      <input id="where" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search or type a website, using ScrollHub’s proxy">
+    </form>
+    <div class="site-nav" style="display:contents"><span id="suggestions-link" hidden></span></div>
+    <button type="button" class="srv" id="srv" title="Proxy server: tap to switch"><i></i><b id="srv-name">ScrollHub</b></button>
+    <button type="button" id="newtab" aria-label="Open in a new tab" title="Open in a new tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+    <button type="button" id="reload" aria-label="Reload" title="Reload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
+    <button type="button" id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div class="stage" id="stage">
+    <iframe id="frame" title="Website" allow="autoplay; fullscreen; gamepad; clipboard-write; camera; microphone" allowfullscreen></iframe>
+    <div class="boot" id="boot" aria-live="polite">
+      <div class="core">
+        <div class="orb" aria-hidden="true"><i></i><i></i><i></i><img src="images/logo.svg" alt=""><span class="burst"></span></div>
+        <div class="target" id="target"></div>
+        <ol class="steps" id="steps">
+          <li><span class="dot"></span><span class="tx">Routing ScrollHub’s proxy<em>Connecting to ScrollHub’s proxy server</em></span><small id="ms1"></small></li>
+          <li><span class="dot"></span><span class="tx">ScrollHub proxy grabbed<em>The proxy is fetching the website for you</em></span><small id="ms2"></small></li>
+          <li><span class="dot"></span><span class="tx">Launching<em>Opening the website here</em></span><small id="ms3"></small></li>
+        </ol>
+        <div class="meter" aria-hidden="true"><b id="meter"></b></div>
+        <div class="slow" id="slow"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Opens any website inside lsite plus.
+    //  Main server: Scramjet (github.com/MercuryWorkshop/scramjet), the open-source proxy behind Holy Unblocker.
+    //    It runs in the visitor's own browser (sw.js) and fetches pages through ScrollHub's server, so it never
+    //    uses lsite plus's Render. Handles big sites like YouTube.
+    //  Backup server: a simpler proxy that works for most sites, used if the main one is blocked or asleep.
+    (function () {
+      var WISP = 'wss://scroll-backend-wlhx.onrender.com/'; // ScrollHub's server: change it here if it ever moves
+      try { WISP = localStorage.getItem('lsite-plus:wisp') || WISP; } catch (e) {} // or set it in this browser only, for testing
+      var BASE = new URL('./', location.href).pathname;
+      var sj = null, sjReady = null;
+      // Scramjet keeps its settings in this browser. If an older visit left them empty, start fresh.
+      async function repairDB() {
+        try {
+          if (!indexedDB.databases) return;
+          var list = await indexedDB.databases();
+          if (!list.some(function (d) { return d.name === '$scramjet'; })) return;
+          var empty = await new Promise(function (ok) { var q = indexedDB.open('$scramjet'); q.onsuccess = function () { var n = q.result.objectStoreNames.length; q.result.close(); ok(n === 0); }; q.onerror = function () { ok(false); }; });
+          if (empty) await new Promise(function (ok) { var q = indexedDB.deleteDatabase('$scramjet'); q.onsuccess = q.onerror = q.onblocked = function () { ok(); }; });
+        } catch (e) {}
+      }
+      function setupScramjet() {
+        if (sjReady) return sjReady;
+        sjReady = (async function () {
+          if (!('serviceWorker' in navigator) || !window.$scramjetLoadController || !window.BareMux) throw new Error('unsupported');
+          await navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE });
+          await navigator.serviceWorker.ready;
+          await repairDB();
+          var C = $scramjetLoadController().ScramjetController;
+          sj = new C({ prefix: BASE + 'scramjet/', files: { wasm: BASE + 'scram/scramjet.wasm.wasm', all: BASE + 'scram/scramjet.all.js', sync: BASE + 'scram/scramjet.sync.js' } });
+          await sj.init();
+          var conn = new BareMux.BareMuxConnection(BASE + 'baremux/worker.js');
+          // libcurl (github.com/MercuryWorkshop/libcurl-transport) carries the pages through ScrollHub's server.
+          // It handles YouTube; the other common one, Epoxy, fails there.
+          await conn.setTransport(BASE + 'libcurl/index.mjs', [{ websocket: WISP }]);
+          // It takes a moment to start the first time: wait until it answers (this also wakes ScrollHub's server).
+          var client = new BareMux.BareClient();
+          for (var i = 0; i < 40; i++) {
+            try { await client.fetch('https://example.com/'); break; }
+            catch (e) { if (!/wasm not loaded/i.test(String(e && e.message || e))) break; await new Promise(function (r) { setTimeout(r, 300); }); }
+          }
+        })();
+        sjReady.catch(function () { sjReady = null; });
+        return sjReady;
+      }
+      var SERVERS = {
+        scrollhub: { name: 'ScrollHub', label: 'main server', ping: WISP.replace(/^ws/, 'http') + 'favicon.ico' }, // also wakes the server up
+        petezah: { name: 'ScrollHub 2', label: 'backup server', ping: 'https://petezahgames.com/favicon.ico', link: function (u) { return 'https://petezahgames.com/!!/' + u; } },
+      };
+      var ORDER = ['scrollhub', 'petezah'];
+      function pick() { try { var v = JSON.parse(localStorage.getItem('lsite-plus:settings') || '{}').proxy; return SERVERS[v] ? v : 'auto'; } catch (e) { return 'auto'; } }
+      var server = pick() === 'auto' ? ORDER[0] : pick();
+      function other(id) { return id === 'petezah' ? 'scrollhub' : 'petezah'; }
+      function showServer() { $('srv-name').textContent = SERVERS[server].name; $('srv').classList.toggle('backup', server !== ORDER[0]); $('srv').title = 'Using ScrollHub’s ' + SERVERS[server].label + '. Tap to switch to its ' + SERVERS[other(server)].label; }
+      // Can this computer reach the server at all? School filters block whole sites. A server that's
+      // just slow (asleep and waking up) still counts as reachable.
+      function reachable(id, ms) {
+        return new Promise(function (ok) {
+          var done = false, t = setTimeout(function () { if (!done) { done = true; ok(true); } }, ms);
+          fetch(SERVERS[id].ping + '?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store' }).then(function () { if (!done) { done = true; clearTimeout(t); ok(true); } }, function () { if (!done) { done = true; clearTimeout(t); ok(false); } });
+        });
+      }
+      function $(i) { return document.getElementById(i); }
+      var frame = document.getElementById('frame'), boot = document.getElementById('boot'), steps = document.querySelectorAll('#steps li'), meter = document.getElementById('meter'), where = document.getElementById('where');
+      // A website, or words to search for
+      function toUrl(text) {
+        text = String(text || '').trim(); if (!text) return '';
+        if (/^https?:\/\//i.test(text)) return text;
+        if (/^[^\s]+\.[a-z]{2,}(\/.*)?$/i.test(text) || /^localhost(:\d+)?/.test(text)) return 'https://' + text;
+        return 'https://duckduckgo.com/?q=' + encodeURIComponent(text);
+      }
+      var run = 0;
+      // websites the main server already knows in this browser
+      var WKEY = 'lsite-plus:proxy-warm';
+      function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
+      function warmList() { try { return JSON.parse(localStorage.getItem(WKEY) || '{}'); } catch (e) { return {}; } }
+      function warm(h) { var t = warmList()[h]; return t && Date.now() - t < 6 * 3600 * 1000; }
+      function remember(h) { try { var l = warmList(); l[h] = Date.now(); var k = Object.keys(l); if (k.length > 200) delete l[k[0]]; localStorage.setItem(WKEY, JSON.stringify(l)); } catch (e) {} }
+      function sub(i, text) { steps[i].querySelector('em').textContent = text; }
+      var SUBS = ['Connecting to ScrollHub’s proxy server', 'The proxy is fetching the website for you', 'Opening the website here'];
+      function launch(url, forced) {
+        var me = ++run, t0 = performance.now(), loaded = false, shown = 0, switched = !!forced;
+        showServer(); SUBS.forEach(function (t, i) { sub(i, t); });
+        where.value = url;
+        $('target').textContent = url.replace(/^https?:\/\//, '');
+        boot.hidden = false; boot.classList.remove('out', 'go'); meter.style.width = '0%'; $('slow').textContent = '';
+        steps.forEach(function (li) { li.className = ''; li.querySelector('small').textContent = ''; });
+        function stamp(i) { steps[i].querySelector('small').textContent = Math.round(performance.now() - t0) + 'ms'; }
+        function step(i) { // light up step i, finish the ones before it
+          if (me !== run) return;
+          for (var k = 0; k < steps.length; k++) steps[k].className = k < i ? 'done' : k === i ? 'on' : '';
+          if (i > 0) stamp(i - 1);
+          shown = i; meter.style.width = [18, 52, 82][i] + '%';
+        }
+        function finish() {
+          if (me !== run) return;
+          steps.forEach(function (li) { li.className = 'done'; }); stamp(2); meter.style.width = '100%';
+          boot.classList.add('go');
+          setTimeout(function () { if (me === run) { boot.classList.add('out'); setTimeout(function () { if (me === run) boot.hidden = true; }, 700); } }, 900); // hidden = its animations stop
+        }
+        step(0);
+        // while step 1 is on screen, check the server; switch to the backup if it's blocked
+        var check = forced ? Promise.resolve(true) : reachable(server, 3500);
+        var wait = new Promise(function (r) { setTimeout(r, 1700); });
+        Promise.all([check, wait]).then(function (r) {
+          if (me !== run) return;
+          if (!r[0]) return reachable(other(server), 3500).then(function (ok2) {
+            if (me !== run) return;
+            if (ok2) { server = other(server); showServer(); sub(0, 'ScrollHub’s main server is blocked here, so its backup server took over'); }
+            go();
+          });
+          go();
+        });
+        function go() {
+          if (me !== run) return;
+          step(1);
+          if (server === 'scrollhub') {
+            setupScramjet().then(function () {
+              if (me !== run) return;
+              frame.onload = done; frame.src = sj.encodeUrl(url);
+            }, function (err) {
+              try { console.warn('lsite plus: main server could not start', err); } catch (e) {}
+              if (me !== run) return;
+              server = other(server); showServer(); sub(0, 'The main server can’t start in this browser, so the backup server took over'); go2();
+            });
+          } else go2();
+          setTimeout(function () { step(2); if (loaded) setTimeout(finish, 1200); }, 1700);
+        }
+        function go2() {
+          var link = SERVERS[server].link(url), h = host(url);
+          if (!warm(h)) {
+            // The main server turns away the very first visit to each website when it's opened inside
+            // another page, then works from the second visit on. So the first time, open it twice.
+            frame.onload = function () {
+              if (me !== run) return;
+              remember(h);
+              frame.onload = done;
+              setTimeout(function () { if (me === run) frame.src = link; }, 250);
+            };
+          } else frame.onload = done;
+          frame.src = link;
+        }
+        function backupButton(text) {
+          var s = $('slow'); s.textContent = text;
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Try ScrollHub’s ' + SERVERS[other(server)].label;
+          b.onclick = function () { server = other(server); launch(url, true); };
+          s.appendChild(b);
+        }
+        function done() { if (me !== run || !frame.src || frame.src === 'about:blank') return; loaded = true; if (shown >= 2) setTimeout(finish, 1200); }
+        setTimeout(function () { if (me === run && !loaded) backupButton('The proxy is waking up. This can take a few seconds the first time.'); }, 9000);
+        // no answer after 16s: switch to the other server once by itself
+        setTimeout(function () { if (me === run && !loaded && !switched && pick() === 'auto') { server = other(server); launch(url, true); } }, 16000);
+        setTimeout(function () { if (me === run && !loaded) { loaded = true; finish(); } }, 30000); // never trap anyone on the loader
+        try { history.replaceState(null, '', '?u=' + encodeURIComponent(url)); } catch (e) {}
+      }
+      $('addr').addEventListener('submit', function (e) { e.preventDefault(); var u = toUrl(where.value); if (u) launch(u); where.blur(); });
+      $('newtab').onclick = function () { var u = toUrl(where.value); if (!u) return; window.open(server === 'scrollhub' && sj ? sj.encodeUrl(u) : SERVERS.petezah.link(u), '_blank'); };
+      $('reload').onclick = function () { var u = toUrl(where.value); if (!u) return; try { var l = warmList(); delete l[host(u)]; localStorage.setItem(WKEY, JSON.stringify(l)); } catch (e) {} launch(u); }; // a blank page? reload opens it fresh
+      $('full').onclick = function () { var s = $('stage'), f = s.requestFullscreen || s.webkitRequestFullscreen; if (f) { var r = f.call(s); if (r && r.catch) r.catch(function () {}); } };
+      $('srv').onclick = function () { server = other(server); showServer(); var u = toUrl(where.value); if (u) launch(u, true); };
+      showServer();
+      var start = toUrl(new URLSearchParams(location.search).get('u'));
+      if (start) launch(start);
+      else { boot.classList.add('out'); boot.hidden = true; where.focus(); }
+    })();
+  </script>
+</body>
+</html>
