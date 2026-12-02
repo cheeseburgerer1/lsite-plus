@@ -33,6 +33,7 @@ window.LSITE_GAMES = [
   { id: 'henry-stickmin-escaping-the-prison', title: 'Henry Stickmin: Escaping the Prison', genre: 'Stickman', art: 'stickminescapingprison', src: CDN + 'clstickminescapingprison.html', description: 'Pick how Henry breaks out. Every choice ends in a different (usually funny) way.' },
   { id: 'henry-stickmin-stealing-the-diamond', title: 'Henry Stickmin: Stealing the Diamond', genre: 'Stickman', art: 'stickmanstealingdiamond', src: CDN + 'clstickmanstealingdiamond.html', description: 'Plan the heist of a giant diamond, one ridiculous choice at a time.' },
   { id: 'stick-archers-battle', title: 'Stick Archers Battle', genre: 'Stickman', art: 'stickarchersbattle', src: CDN + 'clstickarchersbattle.html', description: 'Stickman archery duels. Aim, shoot and survive.' },
+  { id: 'skyemu', title: 'SkyEmu', genre: 'Emulator', cover: 'skyemu/icon.png', url: 'skyemu/', description: 'Play Game Boy, Game Boy Color, Game Boy Advance, and Nintendo DS ROMs from your device.' },
 ];
 
 // The big slides at the top of the home page.

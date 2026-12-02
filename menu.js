@@ -1,7 +1,7 @@
 const games = window.LSITE_GAMES;
 const byId = Object.fromEntries(games.map((game) => [game.id, game]));
 const featuredGames = window.LSITE_FEATURED.map((id) => byId[id]).filter(Boolean);
-const coverOf = (game) => `images/games/${game.art}.webp`;
+const coverOf = (game) => game.cover || `images/games/${game.art}.webp`;
 
 const carousel = document.querySelector('#featured-carousel');
 const track = document.querySelector('#featured-track');

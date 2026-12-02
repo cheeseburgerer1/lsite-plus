@@ -9,7 +9,7 @@ var ScramjetServiceWorker = $scramjetLoadWorker().ScramjetServiceWorker;
 // and reading them before the Browse page has set them up leaves them empty and broken.)
 var scramjet = null;
 
-var CACHE = 'lsite-plus-v3';
+var CACHE = 'lsite-plus-v4';
 var SHELL = ['./', 'index.html', 'menu.css', 'menu.js', 'games.js', 'cloak.js', 'popups.js', 'popup.js', 'links.html', 'links.js', 'about.html', 'images/logo.svg', 'images/app/icon-192.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Play Game Boy, Game Boy Color, Game Boy Advance, and Nintendo DS ROMs in SkyEmu.">
+  <title>SkyEmu | lsite plus</title>
+  <link rel="icon" href="./icon.png" type="image/png">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      background: #111113;
+      color: #f6f2f3;
+      font: 400 1rem/1.35 system-ui, sans-serif;
+    }
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+      border-bottom: 1px solid #322a2d;
+      background: #171416;
+    }
+    h1 { margin: 0; font-size: 1.125rem; }
+    header p { margin: 2px 0 0; color: #c9bdc1; font-size: .875rem; }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 6px 13px;
+      border: 1px solid #845059;
+      border-radius: 8px;
+      background: #312024;
+      color: inherit;
+      font-size: .875rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .back:hover { background: #492c32; }
+    .back:focus-visible, #canvas:focus-visible { outline: 2px solid #ff9aa9; outline-offset: -2px; }
+    #container { position: relative; min-height: 0; overflow: hidden; background: #000; }
+    #canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    input[type="file"] { position: absolute; visibility: hidden; }
+    #status {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      margin: 0;
+      padding: 1.25rem;
+      background: #111113;
+      text-align: center;
+    }
+    #status[hidden] { display: none; }
+    @media (max-width: 460px) {
+      .back { padding-inline: 8px; }
+      header p { font-size: .8rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>SkyEmu</h1>
+      <p>Open a GB, GBC, GBA, or Nintendo DS ROM from your device.</p>
+    </div>
+    <a class="back" href="../#games"><span aria-hidden="true">&larr;</span> All Games</a>
+  </header>
+  <main id="container">
+    <canvas id="canvas" tabindex="0" aria-label="SkyEmu emulator"></canvas>
+    <p id="status" role="status">Loading SkyEmu&hellip;</p>
+    <noscript>Enable JavaScript to run SkyEmu.</noscript>
+  </main>
+  <script src="./lsite-skyemu.js" defer></script>
+</body>
+</html>
