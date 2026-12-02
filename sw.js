@@ -9,13 +9,13 @@ var ScramjetServiceWorker = $scramjetLoadWorker().ScramjetServiceWorker;
 // and reading them before the Browse page has set them up leaves them empty and broken.)
 var scramjet = null;
 
-var CACHE = 'lsite-plus-v2';
+var CACHE = 'lsite-plus-v3';
 var SHELL = ['./', 'index.html', 'menu.css', 'menu.js', 'games.js', 'cloak.js', 'popups.js', 'popup.js', 'links.html', 'links.js', 'about.html', 'images/logo.svg', 'images/app/icon-192.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return /^lsite-plus-v\d+$/.test(k) && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
 
 function shell(r) {

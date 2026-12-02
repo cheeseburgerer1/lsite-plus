@@ -86,7 +86,10 @@
       $('cover').src = $('bg').src = 'images/games/' + game.art + '.webp';
 
       var RUFFLE = 'https://unpkg.com/@ruffle-rs/ruffle@0.8.0/ruffle.js';
-      var lastUrl = null;
+      var activeDownload;
+      var startupTimer;
+      var attempt = 0;
+      frame.setAttribute('sandbox', 'allow-scripts allow-pointer-lock');
       function fail(text) { $('spin').hidden = true; msg.textContent = text; $('btns').hidden = false; wait.hidden = false; }
       function unwrap(text) {
         var cdata = text.match(/<Content[^>]*type=["']html["'][^>]*>\s*<!\[CDATA\[([\s\S]*?)\]\]>/i) || text.match(/<!\[CDATA\[([\s\S]*?)\]\]>/i);
@@ -128,22 +131,41 @@
         return inject(html, SAVER);
       }
       function load() {
+        var launch = ++attempt;
+        if (activeDownload) activeDownload.abort();
+        clearTimeout(startupTimer);
+        frame.onload = null;
         $('spin').hidden = false; $('btns').hidden = true; msg.textContent = 'Getting the game ready…'; wait.hidden = false;
-        var ctrl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
-        fetch(game.src, { cache: 'force-cache', signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
-          clearTimeout(timer); if (!r.ok) throw new Error('status ' + r.status); return r.text();
+        activeDownload = new AbortController();
+        var download = activeDownload;
+        var timer = setTimeout(function () { download.abort(); }, 20000);
+        fetch(game.src, { cache: 'force-cache', signal: download.signal }).then(function (response) {
+          if (!response.ok) throw new Error('status ' + response.status);
+          return response.text();
         }).then(function (text) {
+          clearTimeout(timer);
+          if (launch !== attempt) return;
+          activeDownload = null;
           var html = unwrap(text);
-          var swf = html.match(/(?:src|value)=['"]((?:https?:)?\/\/[^'"]+\.swf(?:\?[^'"]*)?)['"]/i);
+          var swf = html.match(/(?:src|value)=['"]((?:https:)?\/\/[^'"]+\.swf(?:\?[^'"]*)?)['"]/i);
           if (swf) html = flashPage(swf[1].indexOf('//') === 0 ? 'https:' + swf[1] : swf[1]);
+          if (!/<base\s/i.test(html)) html = inject(html, '<base href="' + game.src + '">');
           html = addSaver(html);
-          if (lastUrl) URL.revokeObjectURL(lastUrl);
-          lastUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-          frame.onload = function () { wait.hidden = true; if (window.lsiteWatchFrame) lsiteWatchFrame(frame); try { frame.focus(); } catch (e) {} };
-          frame.src = lastUrl;
+          frame.onload = function () {
+            if (launch !== attempt) return;
+            clearTimeout(startupTimer);
+            wait.hidden = true;
+            try { frame.focus(); } catch (e) {}
+          };
+          startupTimer = setTimeout(function () {
+            fail('The game is taking too long to start. Try again, or pick another game.');
+          }, 25000);
+          frame.srcdoc = html;
         }).catch(function () {
           clearTimeout(timer);
-          fail('The game couldn’t be downloaded. Your network might block the site games come from (cdn.jsdelivr.net). Try again, or pick another game.');
+          if (launch !== attempt) return;
+          activeDownload = null;
+          fail('The game couldn’t be downloaded. Try again, or pick another game.');
         });
       }
       $('retry').onclick = load;
