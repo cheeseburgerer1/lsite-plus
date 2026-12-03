@@ -34,6 +34,12 @@
   });
   inputs.observe(document.body, { childList: true });
 
+  document.querySelector('#reload').addEventListener('click', () => window.location.reload());
+  document.querySelector('#full').addEventListener('click', () => {
+    const fullscreen = stage.requestFullscreen || stage.webkitRequestFullscreen;
+    if (fullscreen) fullscreen.call(stage)?.catch?.(() => {});
+  });
+
   const runtime = document.createElement('script');
   runtime.src = './SkyEmu.js';
   runtime.addEventListener('error', () => showStatus(loadError), { once: true });
