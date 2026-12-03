@@ -1,6 +1,6 @@
 # lsite plus
 
-> **Hey Leo,** sorry I couldn't do this earlier, but I made up my mind on the proxy. I gave you about:blank and a **whole proxy** that filters through my site, so it works without your Render getting messed up. Some of the games aren't served through a proxy at all, so they work just like your PolyTrack does, but with other games too. Everything is below. Have a look, and merge it if you like it.
+
 
 The whole site is static: plain HTML, CSS and JavaScript, with no server code. Render only has to send files, so it stays fast and cheap.
 
