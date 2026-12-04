@@ -112,7 +112,7 @@
     //    uses lsite plus's Render. Handles big sites like YouTube.
     //  Backup server: a simpler proxy that works for most sites, used if the main one is blocked or asleep.
     (function () {
-      var WISP = 'wss://scroll-backend-wlhx.onrender.com/'; // ScrollHub's server: change it here if it ever moves
+      var WISP = 'wss://scrollhub-03g8.onrender.com/'; // ScrollHub's server: change it here if it ever moves
       try { WISP = localStorage.getItem('lsite-plus:wisp') || WISP; } catch (e) {} // or set it in this browser only, for testing
       var BASE = new URL('./', location.href).pathname;
       var sj = null, sjReady = null;
